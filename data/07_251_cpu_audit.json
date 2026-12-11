@@ -1,0 +1,20 @@
+{
+  "single_x": {
+    "hard_rank": 42,
+    "trace": 84.73,
+    "eff_rank": 26.97,
+    "kappa_90": 7.47
+  },
+  "qfim_is0.25": {
+    "FULL_r_eff": 117.83,
+    "FULL_k90": 12.24,
+    "ENC_r_eff": 68.16,
+    "ENC_k90": 6.65
+  },
+  "qfim_is1.0": {
+    "FULL_r_eff": 109.08,
+    "FULL_k90": 10.51,
+    "ENC_r_eff": 61.33,
+    "ENC_k90": 6.91
+  }
+}
