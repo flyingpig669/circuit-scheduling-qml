@@ -570,63 +570,64 @@ def make_fig4():
 # ==============================================================================
 def make_fig5():
     d8cp = load_json("08c_part23_table3_and_composite.json")
-    d09 = load_json("09_final_controls.json")
+    d12 = load_json("12_structural_revision_experiments.json")
     d8d = load_json("08d_budget_generality_R6_R10.json")
 
     fig, axes = plt.subplots(1, 3, figsize=(7.20, 2.95))
     fig.subplots_adjust(left=0.09, right=0.985, bottom=0.25, top=0.83, wspace=0.39)
 
-    # --- Panel a (Hero): Complete 8-Schedule DQC Riccati ODE (lr=0.02, 400 steps, 10 seeds) ---
+    # --- Panel a (Hero): Complete 9-Schedule DQC Riccati ODE (lr=0.02, 400 steps, 10 seeds) ---
     ax = axes[0]
     add_panel_label(ax, "a", x=-0.25, y=1.15)
-    ode = d8cp["dqc_riccati_all8"]
-    order_a = ["B1_1x8", "M1_2_5_1", "P2_1_2_5", "B0_8_8", "P1_1_3_4", "R2_5_2_1", "R1_4_3_1", "B3_4x2"]
+    ode = dict(d8cp["dqc_riccati_all8"])
+    ode["B2_2x4"] = d12["part4_per_seed_scaling_and_2x4"]["b2_2x4_controls"]["dqc_riccati"]
+    order_a = ["B1_1x8", "B2_2x4", "M1_2_5_1", "P2_1_2_5", "B0_8_8", "P1_1_3_4", "R2_5_2_1", "R1_4_3_1", "B3_4x2"]
     xa = np.arange(len(order_a))
     means = [ode[k]["mean"] for k in order_a]
     stds = [ode[k]["std"] for k in order_a]
     meds = [max(ode[k]["median"], 7e-6) for k in order_a]
     ymin_a = 6e-6
     low_err = [min(s, max(m - ymin_a * 1.15, 0.0)) for m, s in zip(means, stds)]
-    bar_from_bottom(ax, xa, means, ymin=ymin_a, yerr=[low_err, stds], width=0.60, capsize=1.8,
+    bar_from_bottom(ax, xa, means, ymin=ymin_a, yerr=[low_err, stds], width=0.62, capsize=1.6,
                     color=[COLORS[k] for k in order_a], edgecolor="white", lw=0.35, alpha=0.90,
                     error_kw=dict(lw=0.65, ecolor="#222222"), label="Mean \u00b1 s.d.")
-    ax.scatter(xa, meds, s=13, facecolor="white", edgecolor="#1A1A1A", marker="D", lw=0.75, zorder=6, label="Median")
+    ax.scatter(xa, meds, s=11, facecolor="white", edgecolor="#1A1A1A", marker="D", lw=0.75, zorder=6, label="Median")
     ax.set_yscale("log")
     ax.set_ylim(ymin_a, 4.8e-2)
-    ax.text(0.15, (means[0] + stds[0]) * 1.45, "19.5x-95x vs. 1x8", ha="left", va="bottom", fontsize=5.4, fontweight="bold", color="#B64342")
+    ax.text(0.15, (means[0] + stds[0]) * 1.45, "20x-95x (top 4)", ha="left", va="bottom", fontsize=5.2, fontweight="bold", color="#B64342")
     ax.set_xticks(xa)
-    ax.set_xticklabels([SHORT[k] for k in order_a], rotation=48, ha="right", rotation_mode="anchor", fontsize=5.6)
+    ax.set_xticklabels([SHORT[k] for k in order_a], rotation=48, ha="right", rotation_mode="anchor", fontsize=5.3)
     ax.set_ylabel("Exact solution MSE (log)")
     ax.set_title("DQC Riccati (lr=0.02, 0 labels)", pad=8)
     ax.legend(loc="upper right", handlelength=0.9, fontsize=5.2)
 
-    # --- Panel b: Uncapped LR (0.005..0.15) + 500-Epoch Convergence (ALL8) ---
+    # --- Panel b: Interior-Optimum LR (0.005..0.90, 0/36 ceiling) + 500-Epoch (ALL9, 10 seeds) ---
     ax = axes[1]
     add_panel_label(ax, "b", x=-0.25, y=1.15)
-    hp = d09["part_9b_tuning_and_mlp"]["reg_lr_sweep"]
-    sc_b = ["B1_1x8", "M1_2_5_1", "P2_1_2_5", "P1_1_3_4", "B3_4x2", "R1_4_3_1", "R2_5_2_1", "B0_8_8"]
+    hp = d12["part1_interior_lr_sweep"]["tasks"]
+    sc_b = ["B1_1x8", "B2_2x4", "M1_2_5_1", "P2_1_2_5", "P1_1_3_4", "B3_4x2", "R1_4_3_1", "R2_5_2_1", "B0_8_8"]
     xb = np.arange(len(sc_b))
-    wb = 0.36
-    bg500_m = [hp["burgers_pde"][k]["ext500_best_lr_test"]["mean"] for k in sc_b]
-    bg500_s = [hp["burgers_pde"][k]["ext500_best_lr_test"]["std"] for k in sc_b]
-    mg500_m = [hp["mackey_glass"][k]["ext500_best_lr_test"]["mean"] for k in sc_b]
-    mg500_s = [hp["mackey_glass"][k]["ext500_best_lr_test"]["std"] for k in sc_b]
+    wb = 0.38
+    bg500_m = [hp["burgers_pde"]["schedules"][k]["test_500ep_10seeds"]["mean"] for k in sc_b]
+    bg500_s = [hp["burgers_pde"]["schedules"][k]["test_500ep_10seeds"]["std"] for k in sc_b]
+    mg500_m = [hp["mackey_glass"]["schedules"][k]["test_500ep_10seeds"]["mean"] for k in sc_b]
+    mg500_s = [hp["mackey_glass"]["schedules"][k]["test_500ep_10seeds"]["std"] for k in sc_b]
     ymin_b = 3.5e-5
     low_bg = [min(s, max(m - ymin_b * 1.15, 0.0)) for m, s in zip(bg500_m, bg500_s)]
     low_mg = [min(s, max(m - ymin_b * 1.15, 0.0)) for m, s in zip(mg500_m, mg500_s)]
 
-    bar_from_bottom(ax, xb - wb / 2, bg500_m, ymin=ymin_b, yerr=[low_bg, bg500_s], width=wb * 0.90, capsize=1.4,
+    bar_from_bottom(ax, xb - wb / 2, bg500_m, ymin=ymin_b, yerr=[low_bg, bg500_s], width=wb * 0.90, capsize=1.3,
                     color=[COLORS[k] for k in sc_b], alpha=0.92, edgecolor="white", lw=0.35,
                     error_kw=dict(lw=0.6, ecolor="#222222"), label="Burgers (500ep)")
-    bar_from_bottom(ax, xb + wb / 2, mg500_m, ymin=ymin_b, yerr=[low_mg, mg500_s], width=wb * 0.90, capsize=1.4,
+    bar_from_bottom(ax, xb + wb / 2, mg500_m, ymin=ymin_b, yerr=[low_mg, mg500_s], width=wb * 0.90, capsize=1.3,
                     color=[COLORS[k] for k in sc_b], alpha=0.42, edgecolor="#333333", lw=0.4,
                     error_kw=dict(lw=0.6, ecolor="#444444"), label="Mackey-G. (500ep)")
     ax.set_yscale("log")
     ax.set_ylim(ymin_b, 8.5e-3)
     ax.set_xticks(xb)
-    ax.set_xticklabels([SHORT[k] for k in sc_b], rotation=48, ha="right", rotation_mode="anchor", fontsize=5.5)
-    ax.set_ylabel("Test MSE (val-tuned LR \u2264 0.15)")
-    ax.set_title("Widened LR + 500-epoch test", pad=8)
+    ax.set_xticklabels([SHORT[k] for k in sc_b], rotation=48, ha="right", rotation_mode="anchor", fontsize=5.2)
+    ax.set_ylabel("Test MSE (interior-opt. LR, 10s)")
+    ax.set_title("Interior-tuned LR (500 epochs)", pad=8)
     ax.legend(loc="upper right", handlelength=0.9, fontsize=5.0)
 
     # --- Panel c: Budget Generality R=6 and R=10 on Burgers PDE (incl. sequential 6u6b/10u10b) ---

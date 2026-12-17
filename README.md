@@ -3,7 +3,7 @@
 Code, raw JSON outputs, statistical tests, and figure-generation scripts for the manuscript:
 
 > **Circuit scheduling shapes learning dynamics in resource-constrained quantum models**  
-> Chenchen Cui, Yongjian Gu, and Zhimin Wang  
+> Chenchen Cui and Zhimin Wang  
 > Faculty of Information Science and Engineering, Ocean University of China, Qingdao 266100, China
 
 ## Overview
