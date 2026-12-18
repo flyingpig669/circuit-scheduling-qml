@@ -83,81 +83,158 @@ def panel_label(ax, txt: str, x=-0.18, y=1.05):
 
 
 # ==============================================================================
-# FIG 1: Fixed-budget layer scheduling schematic
+# FIG 1: Publication-grade quantum circuit schematic (Panel a) + schedules (Panel b)
 # ==============================================================================
 def make_fig1():
-    fig = plt.figure(figsize=(7.8, 3.60))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.18, 1.50], wspace=0.20)
+    fig = plt.figure(figsize=(8.2, 3.58))
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.16, 1.36], wspace=0.20)
 
-    # Panel a: Conserved primitives
+    C_ENC = "#3A6EA5"      # muted scientific steel blue
+    C_ENC_BG = "#F1F6FB"
+    C_ENT = "#D4753E"      # muted scientific terracotta
+    C_ENT_BG = "#FCF4EE"
+    C_INK = "#1F2933"
+    C_MUTED = "#52606D"
+
+    # ------------------------------------------------------------------
+    # Panel a: Actual 4-qubit quantum circuit primitives (L_l and W_k)
+    # ------------------------------------------------------------------
     ax0 = fig.add_subplot(gs[0])
-    ax0.set_xlim(-0.1, 10.1)
-    ax0.set_ylim(-0.35, 10.2)
+    ax0.set_xlim(-0.7, 10.6)
+    ax0.set_ylim(-0.95, 4.95)
     ax0.axis("off")
-    panel_label(ax0, "a", x=-0.06, y=0.97)
-    ax0.text(0.35, 9.78, "Fixed circuit primitives (per layer)", fontsize=8.0, fontweight="bold", va="bottom")
+    panel_label(ax0, "a", x=-0.04, y=0.98)
+    ax0.text(0.15, 4.72, "Circuit primitives (brick-wall DRU-PQC)",
+             fontsize=8.0, fontweight="bold", color=C_INK, va="bottom")
 
-    # Encoding block box
-    rect_u = mpatches.FancyBboxPatch((0.15, 5.45), 9.7, 3.55, boxstyle="round,pad=0.15,rounding_size=0.35",
-                                     facecolor="#EBF3FA", edgecolor="#0F4D92", linewidth=1.1)
-    ax0.add_patch(rect_u)
-    ax0.text(0.45, 8.35, r"Encoding layer $L_l(x;\phi_l)$", fontsize=7.6, fontweight="bold", color="#0F4D92")
-    ax0.text(0.45, 7.25, r"$\bigotimes_{j=0}^{n-1} R_Z(\phi_{l,j,1})\,R_Y(\phi_{l,j,0})\,R_X(x_{j\;\mathrm{mod}\;d})$", fontsize=7.2)
-    ax0.text(0.45, 6.10, r"Params: $2n$  |  2Q gates: $0$  |  Count: $R=8$", fontsize=6.2, color="#333333")
+    ys = [3.45, 2.55, 1.65, 0.75]  # q0..q3 top to bottom
 
-    # Entangling block box
-    rect_b = mpatches.FancyBboxPatch((0.15, 1.15), 9.7, 3.60, boxstyle="round,pad=0.15,rounding_size=0.35",
-                                     facecolor="#FDF1E6", edgecolor="#C85A17", linewidth=1.1)
-    ax0.add_patch(rect_b)
-    ax0.text(0.45, 4.10, r"Entangling block $W_k(\theta_k)$", fontsize=7.6, fontweight="bold", color="#B34D0E")
-    ax0.text(0.45, 3.05, r"$\left(\bigotimes_{j=0}^{n-1} R_Z(\theta_{k,j,2})\,R_Y(\theta_{k,j,1})\,R_X(\theta_{k,j,0})\right) E_k$", fontsize=7.0)
-    ax0.text(0.45, 1.92, r"Periodic brick-wall CZ ($E_{\mathrm{even}}/E_{\mathrm{odd}}$)", fontsize=6.4, color="#333333")
-    ax0.text(0.45, 1.35, r"Params: $3n$  |  2Q gates: $n/2$  |  Count: $B=8$", fontsize=6.2, color="#333333")
+    # Subtle shaded module regions (thin dashed border, no heavy card look)
+    ax0.add_patch(mpatches.Rectangle(
+        (0.15, 0.25), 4.40, 3.70, facecolor=C_ENC_BG, edgecolor=C_ENC,
+        linewidth=0.75, linestyle="--", zorder=0))
+    ax0.add_patch(mpatches.Rectangle(
+        (5.15, 0.25), 5.10, 3.70, facecolor=C_ENT_BG, edgecolor=C_ENT,
+        linewidth=0.75, linestyle="--", zorder=0))
 
-    # Conservation strip
-    rect_c = mpatches.FancyBboxPatch((0.15, -0.05), 9.7, 0.80, boxstyle="round,pad=0.1,rounding_size=0.2",
-                                     facecolor="#F2F4F7", edgecolor="#555555", linewidth=0.8)
-    ax0.add_patch(rect_c)
-    ax0.text(5.0, 0.35, r"Fixed: $R=B=8,\; R+B=16,\; P=40n,\; N_{\mathrm{CZ}}=4n$",
-             ha="center", va="center", fontsize=5.8, fontweight="bold", color="#222222")
+    # Module headers
+    ax0.text(2.35, 4.10, r"Encoding $L_l(x;\phi_l)$", ha="center", va="bottom",
+             fontsize=7.0, fontweight="bold", color=C_ENC)
+    ax0.text(7.70, 4.10, r"Entangling $W_k(\theta_k)$", ha="center", va="bottom",
+             fontsize=7.0, fontweight="bold", color="#B85A24")
 
-    # Panel b: Depth-strip schedules
+    # Qubit wires
+    for idx, y in enumerate(ys):
+        ax0.plot([-0.15, 10.45], [y, y], color="#3E4C59", linewidth=0.85, zorder=1)
+        ax0.text(-0.28, y, rf"$q_{idx}$", ha="right", va="center", fontsize=7.0, color=C_INK)
+
+    # Gate helper
+    def draw_gate(ax, cx, cy, w, h, label, ec, fc="white", fs=6.1):
+        ax.add_patch(mpatches.Rectangle(
+            (cx - w / 2, cy - h / 2), w, h, facecolor=fc, edgecolor=ec,
+            linewidth=0.85, zorder=3))
+        ax.text(cx, cy, label, ha="center", va="center", fontsize=fs, color=C_INK, zorder=4)
+
+    # L_l gates: R_X(x_j), R_Y(phi_0), R_Z(phi_1)
+    for idx, y in enumerate(ys):
+        draw_gate(ax0, 1.05, y, 1.32, 0.56, rf"$R_X(x_{idx})$", C_ENC, fc="white", fs=5.9)
+        draw_gate(ax0, 2.52, y, 1.10, 0.56, r"$R_Y(\phi_0)$", C_ENC, fc="white", fs=5.8)
+        draw_gate(ax0, 3.82, y, 1.10, 0.56, r"$R_Z(\phi_1)$", C_ENC, fc="white", fs=5.8)
+
+    # W_k: brick-wall CZ (even solid, odd dashed/light) + local Euler U_3(theta)
+    # Even CZ pairs: (q0, q1) and (q2, q3) at x=5.70
+    x_cz_e = 5.70
+    for a, b in [(0, 1), (2, 3)]:
+        ax0.plot([x_cz_e, x_cz_e], [ys[a], ys[b]], color=C_INK, linewidth=1.05, zorder=3)
+        ax0.scatter([x_cz_e, x_cz_e], [ys[a], ys[b]], s=18, color=C_INK, zorder=4)
+    # Odd CZ pairs (alternating k): (q1, q2) + periodic wrap (q3, q0) at x=6.65
+    x_cz_o = 6.65
+    ax0.plot([x_cz_o, x_cz_o], [ys[1], ys[2]], color=C_ENT, linewidth=0.95, linestyle=":", zorder=3)
+    ax0.scatter([x_cz_o, x_cz_o], [ys[1], ys[2]], s=15, facecolor="white", edgecolor=C_ENT, linewidth=0.9, zorder=4)
+    # Periodic boundary stub on q0 and q3
+    ax0.plot([x_cz_o, x_cz_o], [ys[0], ys[0] + 0.26], color=C_ENT, linewidth=0.9, linestyle=":", zorder=3)
+    ax0.plot([x_cz_o, x_cz_o], [ys[3], ys[3] - 0.16], color=C_ENT, linewidth=0.9, linestyle=":", zorder=3)
+    ax0.scatter([x_cz_o, x_cz_o], [ys[0], ys[3]], s=15, facecolor="white", edgecolor=C_ENT, linewidth=0.9, zorder=4)
+    ax0.text(6.18, 0.30, r"$E_{\mathrm{even}}\,/\,E_{\mathrm{odd}}$", ha="center", va="bottom",
+             fontsize=5.5, color=C_MUTED, bbox=dict(boxstyle="square,pad=0.05", fc=C_ENT_BG, ec="none"))
+
+    # Local Euler rotations in W_k
+    for y in ys:
+        draw_gate(ax0, 8.60, y, 2.55, 0.56, r"$R_Z R_Y R_X(\theta)$", C_ENT, fc="white", fs=5.9)
+
+    # Clean minimal annotations under modules (no heavy cards/pipes)
+    ax0.text(2.375, -0.02, r"$2n$ params, $0$ CZ  ($R=8$)", ha="center", va="top", fontsize=6.2, color=C_MUTED)
+    ax0.text(7.625, -0.02, r"$3n$ params, $n/2$ CZ  ($B=8$)", ha="center", va="top", fontsize=6.2, color=C_MUTED)
+    ax0.plot([0.15, 10.20], [-0.46, -0.46], color="#CBD2D9", linewidth=0.6)
+    ax0.text(5.18, -0.62, r"Fixed inventory:  $R=B=8,\;\; R+B=16\;\mathrm{layers},\;\; P=40n,\;\; N_{\mathrm{CZ}}=4n$",
+             ha="center", va="top", fontsize=6.3, color=C_INK)
+
+    # ------------------------------------------------------------------
+    # Panel b: Refined stage-grouping & ordering strip diagram
+    # ------------------------------------------------------------------
     ax1 = fig.add_subplot(gs[1])
-    ax1.set_xlim(-0.2, 16.6)
-    ax1.set_ylim(-0.6, 6.3)
+    ax1.set_xlim(-4.8, 18.6)
+    ax1.set_ylim(-1.15, 5.45)
     ax1.axis("off")
-    panel_label(ax1, "b", x=-0.06, y=0.97)
-    ax1.text(0.25, 6.02, r"Layer schedules $\mathcal{S}=[(u_1,b_1),\dots,(u_M,b_M)]$ (total depth 16)",
-             fontsize=8.0, fontweight="bold", va="bottom")
+    panel_label(ax1, "b", x=-0.04, y=0.98)
+    ax1.text(-3.7, 5.18, r"Fixed-inventory stage schedules $\mathcal{S}=[(u_1,b_1),\dots,(u_M,b_M)]$",
+             fontsize=7.8, fontweight="bold", color=C_INK, va="bottom")
 
     demos = [
-        ("Uniform  1x8  (M=8)", [(1, 1)] * 8, "#B64342"),
-        ("Mirror   1-2-5 (M=3)", [(1, 1), (2, 2), (5, 5)], "#D97724"),
-        ("Tapered 5-2-1 (M=3)", [(5, 5), (2, 2), (1, 1)], "#0F4D92"),
-        ("Two-stage 4-4 (M=2)", [(4, 4), (4, 4)], "#2A8F8D"),
-        ("Sequential 8u8b (M=1)", [(8, 8)], "#555555"),
+        ("1x8", "uniform, M=8", [(1, 1)] * 8),
+        ("1-2-5", "ascending, M=3", [(1, 1), (2, 2), (5, 5)]),
+        ("5-2-1", "tapered, M=3", [(5, 5), (2, 2), (1, 1)]),
+        ("4-4", "two-stage, M=2", [(4, 4), (4, 4)]),
+        ("8u8b", "sequential, M=1", [(8, 8)]),
     ]
-    y_positions = [4.75, 3.65, 2.55, 1.45, 0.35]
-    for (lbl, sched, tcol), y0 in zip(demos, y_positions):
-        ax1.text(-0.15, y0 + 0.60, lbl, fontsize=7.0, fontweight="bold", color=tcol, va="bottom", ha="left")
+    y_positions = [4.15, 3.20, 2.25, 1.30, 0.35]
+    bar_h = 0.42
+
+    for (name, sub, sched), y0 in zip(demos, y_positions):
+        ax1.text(-0.45, y0 + bar_h * 0.56, name, fontsize=7.2, fontweight="bold",
+                 color=C_INK, va="center", ha="right")
+        ax1.text(-0.45, y0 + bar_h * 0.02, sub, fontsize=5.6,
+                 color=C_MUTED, va="center", ha="right")
         x = 0.0
         for si, (u_c, b_c) in enumerate(sched):
             for _ in range(u_c):
-                ax1.add_patch(mpatches.Rectangle((x, y0), 0.90, 0.48, facecolor="#2B6CB0", edgecolor="white", linewidth=0.5))
+                ax1.add_patch(mpatches.Rectangle(
+                    (x, y0), 0.90, bar_h, facecolor=C_ENC, edgecolor="white", linewidth=0.55))
                 x += 1.0
             for _ in range(b_c):
-                ax1.add_patch(mpatches.Rectangle((x, y0), 0.90, 0.48, facecolor="#DD6B20", edgecolor="white", linewidth=0.5))
+                ax1.add_patch(mpatches.Rectangle(
+                    (x, y0), 0.90, bar_h, facecolor=C_ENT, edgecolor="white", linewidth=0.55))
                 x += 1.0
             if si < len(sched) - 1:
-                ax1.plot([x - 0.05, x - 0.05], [y0 - 0.06, y0 + 0.54], color="#222222", linewidth=0.9, linestyle="--")
+                ax1.plot([x - 0.05, x - 0.05], [y0 - 0.09, y0 + bar_h + 0.09],
+                         color="#334E68", linewidth=0.85, linestyle="-")
 
-    # Legend at bottom
-    ax1.add_patch(mpatches.Rectangle((0.0, -0.45), 0.75, 0.30, facecolor="#2B6CB0"))
-    ax1.text(0.95, -0.30, r"Encoding $L_l$", va="center", fontsize=6.7)
-    ax1.add_patch(mpatches.Rectangle((4.4, -0.45), 0.75, 0.30, facecolor="#DD6B20"))
-    ax1.text(5.35, -0.30, r"Entangling $W_k$", va="center", fontsize=6.7)
-    ax1.plot([9.6, 10.3], [-0.30, -0.30], color="#222222", linewidth=0.9, linestyle="--")
-    ax1.text(10.5, -0.30, "Stage boundary", va="center", fontsize=6.7)
+    # Right-side bracket highlighting exact reversal pair (1-2-5 vs 5-2-1)
+    bx = 16.35
+    y_top_m = y_positions[1] + bar_h / 2
+    y_bot_m = y_positions[2] + bar_h / 2
+    ax1.plot([bx, bx + 0.35, bx + 0.35, bx], [y_top_m, y_top_m, y_bot_m, y_bot_m],
+             color=C_MUTED, linewidth=0.8)
+    ax1.text(bx + 0.52, 0.5 * (y_top_m + y_bot_m), "exact\nreversal",
+             ha="left", va="center", fontsize=5.8, style="italic", color=C_MUTED)
+
+    # Clean depth axis at bottom
+    ax1.plot([0.0, 15.9], [-0.15, -0.15], color="#7B8794", linewidth=0.7)
+    for tick in [1, 4, 8, 12, 16]:
+        tx = tick - 0.55
+        ax1.plot([tx, tx], [-0.15, -0.27], color="#7B8794", linewidth=0.7)
+        ax1.text(tx, -0.34, str(tick), ha="center", va="top", fontsize=5.8, color=C_MUTED)
+    ax1.text(7.95, -0.62, "Logical layer index (total depth 16)", ha="center", va="top",
+             fontsize=6.2, color=C_INK)
+
+    # Minimal legend at very bottom
+    ly = -1.02
+    ax1.add_patch(mpatches.Rectangle((0.2, ly - 0.11), 0.65, 0.22, facecolor=C_ENC))
+    ax1.text(1.05, ly, r"Encoding $L_l$", va="center", fontsize=6.2, color=C_INK)
+    ax1.add_patch(mpatches.Rectangle((5.2, ly - 0.11), 0.65, 0.22, facecolor=C_ENT))
+    ax1.text(6.05, ly, r"Entangling $W_k$", va="center", fontsize=6.2, color=C_INK)
+    ax1.plot([10.9, 10.9], [ly - 0.14, ly + 0.14], color="#334E68", linewidth=0.95)
+    ax1.text(11.2, ly, "Stage boundary", va="center", fontsize=6.2, color=C_INK)
 
     save_fig(fig, "fig1_scheduling_concept")
 
