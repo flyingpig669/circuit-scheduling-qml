@@ -76,7 +76,7 @@ def save_fig(fig, stem: str):
     print(f"Saved {stem}.pdf / .png")
 
 
-def panel_label(ax, txt: str, x=-0.12, y=1.06):
+def panel_label(ax, txt: str, x=-0.18, y=1.05):
     ax.text(x, y, txt, transform=ax.transAxes, fontsize=9.5, fontweight="bold", va="bottom", ha="left")
 
 
@@ -84,49 +84,49 @@ def panel_label(ax, txt: str, x=-0.12, y=1.06):
 # FIG 1: Fixed-budget layer scheduling schematic
 # ==============================================================================
 def make_fig1():
-    fig = plt.figure(figsize=(7.4, 3.55))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.05, 1.55], wspace=0.28)
+    fig = plt.figure(figsize=(7.8, 3.60))
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.18, 1.50], wspace=0.20)
 
     # Panel a: Conserved primitives
     ax0 = fig.add_subplot(gs[0])
-    ax0.set_xlim(0, 10)
-    ax0.set_ylim(-0.35, 10.0)
+    ax0.set_xlim(-0.1, 10.1)
+    ax0.set_ylim(-0.35, 10.2)
     ax0.axis("off")
-    panel_label(ax0, "a", x=-0.04, y=1.0)
-    ax0.text(0.1, 9.55, "Fixed circuit primitives (per layer)", fontsize=8.2, fontweight="bold")
+    panel_label(ax0, "a", x=-0.06, y=0.97)
+    ax0.text(0.35, 9.78, "Fixed circuit primitives (per layer)", fontsize=8.0, fontweight="bold", va="bottom")
 
     # Encoding block box
-    rect_u = mpatches.FancyBboxPatch((0.2, 5.4), 9.4, 3.5, boxstyle="round,pad=0.2,rounding_size=0.35",
+    rect_u = mpatches.FancyBboxPatch((0.15, 5.45), 9.7, 3.55, boxstyle="round,pad=0.15,rounding_size=0.35",
                                      facecolor="#EBF3FA", edgecolor="#0F4D92", linewidth=1.1)
     ax0.add_patch(rect_u)
-    ax0.text(0.55, 8.25, r"Encoding layer $L_l(x;\phi_l)$", fontsize=7.8, fontweight="bold", color="#0F4D92")
-    ax0.text(0.55, 7.25, r"$\bigotimes_{j=1}^{n} R_Z(\phi_{l,j,1})\,R_Y(\phi_{l,j,0})\,R_X(x_{j\;\mathrm{mod}\;d})$", fontsize=7.4)
-    ax0.text(0.55, 6.15, r"Parameters: $2n$   |   2Q gates: $0$   |   Count: $R=8$", fontsize=6.7, color="#333333")
+    ax0.text(0.45, 8.35, r"Encoding layer $L_l(x;\phi_l)$", fontsize=7.6, fontweight="bold", color="#0F4D92")
+    ax0.text(0.45, 7.25, r"$\bigotimes_{j=1}^{n} R_Z(\phi_{l,j,1})\,R_Y(\phi_{l,j,0})\,R_X(x_{j\;\mathrm{mod}\;d})$", fontsize=7.2)
+    ax0.text(0.45, 6.10, r"Params: $2n$  |  2Q gates: $0$  |  Count: $R=8$", fontsize=6.2, color="#333333")
 
     # Entangling block box
-    rect_b = mpatches.FancyBboxPatch((0.2, 1.15), 9.4, 3.5, boxstyle="round,pad=0.2,rounding_size=0.35",
+    rect_b = mpatches.FancyBboxPatch((0.15, 1.15), 9.7, 3.60, boxstyle="round,pad=0.15,rounding_size=0.35",
                                      facecolor="#FDF1E6", edgecolor="#C85A17", linewidth=1.1)
     ax0.add_patch(rect_b)
-    ax0.text(0.55, 4.0, r"Entangling block $W_k(\theta_k)$", fontsize=7.8, fontweight="bold", color="#B34D0E")
-    ax0.text(0.55, 3.0, r"$\left(\bigotimes_{j=1}^{n} R_Z(\theta_{k,j,2})\,R_Y(\theta_{k,j,1})\,R_X(\theta_{k,j,0})\right) E_k$", fontsize=7.2)
-    ax0.text(0.55, 1.85, r"Periodic brick-wall CZ ($E_{\mathrm{even}}/E_{\mathrm{odd}}$)", fontsize=6.7, color="#333333")
-    ax0.text(0.55, 1.30, r"Parameters: $3n$   |   2Q gates: $n/2$   |   Count: $B=8$", fontsize=6.7, color="#333333")
+    ax0.text(0.45, 4.10, r"Entangling block $W_k(\theta_k)$", fontsize=7.6, fontweight="bold", color="#B34D0E")
+    ax0.text(0.45, 3.05, r"$\left(\bigotimes_{j=1}^{n} R_Z(\theta_{k,j,2})\,R_Y(\theta_{k,j,1})\,R_X(\theta_{k,j,0})\right) E_k$", fontsize=7.0)
+    ax0.text(0.45, 1.92, r"Periodic brick-wall CZ ($E_{\mathrm{even}}/E_{\mathrm{odd}}$)", fontsize=6.4, color="#333333")
+    ax0.text(0.45, 1.35, r"Params: $3n$  |  2Q gates: $n/2$  |  Count: $B=8$", fontsize=6.2, color="#333333")
 
     # Conservation strip
-    rect_c = mpatches.FancyBboxPatch((0.2, -0.05), 9.4, 0.80, boxstyle="round,pad=0.1,rounding_size=0.2",
+    rect_c = mpatches.FancyBboxPatch((0.15, -0.05), 9.7, 0.80, boxstyle="round,pad=0.1,rounding_size=0.2",
                                      facecolor="#F2F4F7", edgecolor="#555555", linewidth=0.8)
     ax0.add_patch(rect_c)
-    ax0.text(4.9, 0.35, r"Fixed: $R=B=8,\; R+B=16,\; P=40n,\; N_{\mathrm{CZ}}=4n$",
-             ha="center", va="center", fontsize=5.6, fontweight="bold", color="#222222")
+    ax0.text(5.0, 0.35, r"Fixed: $R=B=8,\; R+B=16,\; P=40n,\; N_{\mathrm{CZ}}=4n$",
+             ha="center", va="center", fontsize=5.8, fontweight="bold", color="#222222")
 
     # Panel b: Depth-strip schedules
     ax1 = fig.add_subplot(gs[1])
     ax1.set_xlim(-0.2, 16.6)
-    ax1.set_ylim(-0.6, 6.2)
+    ax1.set_ylim(-0.6, 6.3)
     ax1.axis("off")
-    panel_label(ax1, "b", x=-0.05, y=1.0)
-    ax1.text(0.0, 5.85, r"Layer schedules $\mathcal{S}=[(u_1,b_1),\dots,(u_M,b_M)]$ (identical total depth 16)",
-             fontsize=8.2, fontweight="bold")
+    panel_label(ax1, "b", x=-0.06, y=0.97)
+    ax1.text(0.25, 6.02, r"Layer schedules $\mathcal{S}=[(u_1,b_1),\dots,(u_M,b_M)]$ (total depth 16)",
+             fontsize=8.0, fontweight="bold", va="bottom")
 
     demos = [
         ("Uniform  1x8  (M=8)", [(1, 1)] * 8, "#B64342"),
@@ -168,8 +168,8 @@ def make_fig2():
     diag8 = D13["e4_n8_check"]["diagnostics_n8"]
     names6 = list(diag6.keys())
 
-    fig, axes = plt.subplots(2, 2, figsize=(7.5, 5.7))
-    plt.subplots_adjust(wspace=0.44, hspace=0.36)
+    fig, axes = plt.subplots(2, 2, figsize=(7.6, 5.8))
+    plt.subplots_adjust(wspace=0.46, hspace=0.40)
 
     # Panel a: 65-schedule spectral-geometric trade-off plane (rank vs E_hi, color=log10 lmin+)
     ax = axes[0, 0]
@@ -192,7 +192,7 @@ def make_fig2():
                     color="#111111", arrowprops=dict(arrowstyle="-", lw=0.45, color="#555555") if abs(dx) > 8 else None)
     ax.set_xlabel("Theorem 1 single-input rank ($n=6$)")
     ax.set_ylabel(r"Shared-band $E_{\mathrm{hi}}[13,42]$ (%)")
-    ax.set_title("65-schedule spectral–geometric trade-off ($n=6$)")
+    ax.set_title("Spectral–geometric trade-off (65 schedules)", pad=7, fontsize=7.6)
 
     # Panel b: Exact Theorem 1 verification (65 at n=6 + 6 at n=8)
     ax = axes[0, 1]
@@ -208,7 +208,7 @@ def make_fig2():
     ax.set_ylim(4, 130)
     ax.set_xlabel(r"Theorem 1 analytical cap $R_{\mathrm{cap}}(\mathcal{S})$")
     ax.set_ylabel(r"Numerical float64 rank (tol $10^{-10}$)")
-    ax.set_title("Exact rank saturation across widths")
+    ax.set_title("Exact rank saturation across widths", pad=7, fontsize=7.6)
     ax.legend(loc="upper left")
 
     # Panel c: Smallest nonzero Fisher eigenvalue separation n=6 vs n=8
@@ -226,7 +226,7 @@ def make_fig2():
     ax.set_xticks(x_pos)
     ax.set_xticklabels([SHORT[s] for s in s68])
     ax.set_ylabel(r"Median $\lambda_{\min}^{+}$ ($\varepsilon=1.0$)")
-    ax.set_title(r"Smallest nonzero Fisher eigenvalue ($n=6$ vs $n=8$)")
+    ax.set_title(r"Smallest nonzero eigenvalue ($n=6$ vs. $n=8$)", pad=7, fontsize=7.6)
     ax.annotate("6,433× ($n=6$)\n51,810× ($n=8$)", xy=(5.15, 0.256), xytext=(2.4, 0.45),
                 fontsize=6.3, fontweight="bold", color="#222222",
                 arrowprops=dict(arrowstyle="->", lw=0.7, color="#333333"))
@@ -234,7 +234,7 @@ def make_fig2():
 
     # Panel d: Multi-input ENC QFIM plane across all 65 schedules (n=6, eps=1.0)
     ax = axes[1, 1]
-    panel_label(ax, "d", x=-0.16, y=1.06)
+    panel_label(ax, "d")
     for M in [1, 2, 3, 4, 8]:
         ss = [s for s in names6 if diag6[s]["M"] == M]
         rx = [diag6[s]["multi_enc"]["eps_1.00"]["reff_mean"] for s in ss]
@@ -246,13 +246,13 @@ def make_fig2():
         xb, yb = diag6[b]["multi_enc"]["eps_1.00"]["reff_mean"], diag6[b]["multi_enc"]["eps_1.00"]["k90_mean"]
         ax.annotate("", xy=(xb, yb), xytext=(xa, ya),
                     arrowprops=dict(arrowstyle="->", ls="--", lw=0.8, color="#222222"))
-    for s, (dx, dy) in [("R2_5_2_1", (-20, -12)), ("R1_4_3_1", (7, -11)), ("P2_1_2_5", (7, 5)), ("B1_1x8", (-18, 5)), ("B0_8_8", (5, -2))]:
+    for s, (dx, dy) in [("R2_5_2_1", (-20, -12)), ("R1_4_3_1", (2, -15)), ("P2_1_2_5", (7, 5)), ("B1_1x8", (-18, 5)), ("B0_8_8", (5, -2))]:
         ax.annotate(SHORT[s], (diag6[s]["multi_enc"]["eps_1.00"]["reff_mean"], diag6[s]["multi_enc"]["eps_1.00"]["k90_mean"]),
                     xytext=(dx, dy), textcoords="offset points", fontsize=6.2, fontweight="bold")
-    ax.set_ylim(3.8, 9.8)
+    ax.set_ylim(3.5, 10.3)
     ax.set_xlabel(r"Multi-input encoding effective rank $r_{\mathrm{eff}}$")
     ax.set_ylabel(r"Encoding condition number $\kappa_{90}$ ($\downarrow$)")
-    ax.set_title(r"Multi-input geometry (65 schedules, $\varepsilon=1.0$)")
+    ax.set_title(r"Multi-input geometry (65 schedules, $\varepsilon=1.0$)", pad=7, fontsize=7.6)
     ax.legend(loc="upper right", ncol=2, columnspacing=0.6, handletextpad=0.3)
 
     save_fig(fig, "fig2_spectral_geometry_65")
@@ -268,8 +268,8 @@ def make_fig3():
     e2 = D13["e2_epsilon_sweep"]
     e4 = D13["e4_n8_check"]["training_n8"]
 
-    fig, axes = plt.subplots(2, 2, figsize=(7.2, 5.6))
-    plt.subplots_adjust(wspace=0.30, hspace=0.36)
+    fig, axes = plt.subplots(2, 2, figsize=(7.4, 5.7))
+    plt.subplots_adjust(wspace=0.34, hspace=0.40)
 
     # Panel a: 1D Fourier (alpha=0, 1) LR-tuned 10-seed test MSE
     ax = axes[0, 0]
@@ -286,7 +286,7 @@ def make_fig3():
     ax.set_xticks(xp)
     ax.set_xticklabels([SHORT[s] for s in order9], rotation=35, ha="right")
     ax.set_ylabel("LR-tuned test MSE (10 seeds)")
-    ax.set_title("1D Fourier regression (500 ep, tuned LR)")
+    ax.set_title("1D Fourier regression (500 ep, tuned LR)", pad=7, fontsize=7.6)
     ax.annotate("15–17× geo.\nmean vs 1x8", xy=(8 - w / 2, f0[-1]), xytext=(4.2, 4.5e-5),
                 fontsize=6.2, fontweight="bold", arrowprops=dict(arrowstyle="->", lw=0.7, color="#333333"))
     ax.legend(loc="upper left")
@@ -308,17 +308,18 @@ def make_fig3():
                    color=M_COL[M], alpha=0.85, edgecolors="white", lw=0.4, label=f"$M={M}$")
     lbls_b = [
         ("B1_1x8", "1x8", (-20, 6)), ("B0_8_8", "8u8b", (5, -4)), ("B3_4x2", "4-4", (5, 3)),
-        ("R2_5_2_1", "5-2-1", (28, -14)), ("R1_4_3_1", "4-3-1", (28, 6)),
+        ("R2_5_2_1", "5-2-1", (28, -14)), ("R1_4_3_1", "4-3-1", (24, -4)),
         ("C_4_1_3", "4-1-3", (-26, -7)), ("C_1_7", "1-7", (5, -7)), ("C_2_6", "2-6", (5, -4)),
     ]
     for sk, txt, (dx, dy) in lbls_b:
         arr = dict(arrowstyle="-", lw=0.5, color="#444444") if abs(dx) > 22 else None
+        bb = dict(boxstyle="round,pad=0.08", fc="white", ec="none", alpha=0.82) if sk == "R1_4_3_1" else None
         ax.annotate(txt, (get_mse("burgers_pde", sk) * 1e3, get_mse("mackey_glass", sk) * 1e4),
-                    xytext=(dx, dy), textcoords="offset points", fontsize=6.0, fontweight="bold", arrowprops=arr)
+                    xytext=(dx, dy), textcoords="offset points", fontsize=6.0, fontweight="bold", arrowprops=arr, bbox=bb)
     ax.set_ylim(0.30, 3.60)
     ax.set_xlabel(r"Burgers PDE test MSE ($\times 10^{-3}$)")
     ax.set_ylabel(r"Mackey–Glass test MSE ($\times 10^{-4}$)")
-    ax.set_title("All 65 schedules: task-dependent Pareto front")
+    ax.set_title("65-schedule Pareto front (MG vs. Burgers)", pad=7, fontsize=7.6)
     ax.legend(loc="upper right", ncol=2, columnspacing=0.5, handletextpad=0.3)
 
     # Panel c: E2 Continuous epsilon sweep (paired geo-mean ratio 1x8 / 5-2-1 with 95% CI)
@@ -348,13 +349,13 @@ def make_fig3():
     ax.set_xticks(eps_vals)
     ax.set_xticklabels([f"{e:g}" for e in eps_vals])
     ax.set_xlabel(r"Initialization scale $\varepsilon$ (angles in $[-\varepsilon\pi, \varepsilon\pi]$)")
-    ax.set_ylabel(r"Geometric-mean MSE ratio (1x8 / 5-2-1)")
-    ax.set_title(r"Initialization boundary ($\varepsilon \in [0.02, 1.0]$)")
+    ax.set_ylabel(r"Geo.-mean MSE ratio (1x8 / 5-2-1)")
+    ax.set_title(r"Initialization boundary ($\varepsilon \in [0.02, 1.0]$)", pad=7, fontsize=7.6)
     ax.legend(loc="upper right")
 
     # Panel d: E4 n=8 width verification (6 schedules, MG & BG normalized to 1x8)
     ax = axes[1, 1]
-    panel_label(ax, "d", x=-0.16, y=1.06)
+    panel_label(ax, "d")
     s8 = ["R1_4_3_1", "B3_4x2", "R2_5_2_1", "P2_1_2_5", "B2_2x4", "B1_1x8"]
     xp = np.arange(len(s8))
     w = 0.36
@@ -372,7 +373,7 @@ def make_fig3():
     ax.set_xticklabels([SHORT[s] for s in s8])
     ax.set_ylim(0, 1.55)
     ax.set_ylabel("Relative test MSE (vs. tuned 1x8)")
-    ax.set_title(r"Width check ($n=8$, $P=320$, $* p_{\mathrm{Holm}}<0.05$)")
+    ax.set_title(r"Width $n=8$ ($P=320$, $*p_{\mathrm{Holm}}<0.05$)", pad=7, fontsize=7.6)
     ax.legend(loc="upper left")
 
     save_fig(fig, "fig3_trainability_space_eps_n8")
@@ -387,8 +388,8 @@ def make_fig4():
     skeys = ["S10", "S25", "S100"]
     svals = [10, 25, 100]
 
-    fig, axes = plt.subplots(2, 2, figsize=(7.2, 5.4))
-    plt.subplots_adjust(wspace=0.30, hspace=0.36)
+    fig, axes = plt.subplots(2, 2, figsize=(7.4, 5.5))
+    plt.subplots_adjust(wspace=0.34, hspace=0.40)
 
     # Panel a: LR-tuned 10-seed test MSE across S=10, 25, 100
     ax = axes[0, 0]
@@ -407,7 +408,7 @@ def make_fig4():
     ax.set_xticks(xp)
     ax.set_xticklabels(["$S=10$", "$S=25$", "$S=100$"])
     ax.set_ylabel(r"LR-tuned test MSE ($\times 10^{-3}$)")
-    ax.set_title(r"Discrete PSR accuracy ($* p_{\mathrm{Holm}}<0.05$ vs 1x8)")
+    ax.set_title(r"Discrete PSR MSE ($*p_{\mathrm{Holm}}<0.05$ vs. 1x8)", pad=7, fontsize=7.6)
     ax.legend(loc="upper right", ncol=2, columnspacing=0.6, handletextpad=0.3)
 
     # Panel b: Initial gradient L2-SNR vs shots
@@ -423,7 +424,7 @@ def make_fig4():
     ax.set_xticklabels(["10", "25", "100"])
     ax.set_xlabel("Shots per shifted circuit ($S$)")
     ax.set_ylabel(r"Initial gradient $\ell_2$-SNR")
-    ax.set_title("Initial gradient signal-to-noise ratio")
+    ax.set_title("Initial gradient signal-to-noise ratio", pad=7, fontsize=7.6)
     ax.legend(loc="upper left")
 
     # Panel c: Training shots to target MSE <= 2e-3 (in 10^8 shots)
@@ -436,14 +437,14 @@ def make_fig4():
     ax.set_xticks(xp)
     ax.set_xticklabels(["$S=10$", "$S=25$", "$S=100$"])
     ax.set_ylabel(r"Median training shots ($\times 10^8$)")
-    ax.set_title(r"Shots to reach test MSE $\leq 2\times 10^{-3}$ (10/10 seeds)")
+    ax.set_title(r"Shots to MSE $\leq 2\times 10^{-3}$ (10/10 seeds)", pad=7, fontsize=7.6)
     ax.annotate("−35.8%", xy=(0 + 2 * w, 2.85), xytext=(-0.15, 5.2), fontsize=6.2, fontweight="bold", color="#0F4D92",
                 arrowprops=dict(arrowstyle="->", lw=0.6, color="#0F4D92"))
     ax.annotate("−19.4%", xy=(1 + 2 * w, 6.20), xytext=(0.85, 9.2), fontsize=6.2, fontweight="bold", color="#0F4D92",
                 arrowprops=dict(arrowstyle="->", lw=0.6, color="#0F4D92"))
-    ax.annotate("−72.9%", xy=(2 + 2 * w, 6.79), xytext=(2.42, 13.5), ha="center", fontsize=6.2, fontweight="bold", color="#0F4D92",
+    ax.annotate("−72.9%", xy=(2 + 2 * w, 6.79), xytext=(2.54, 13.5), ha="center", fontsize=6.2, fontweight="bold", color="#0F4D92",
                 arrowprops=dict(arrowstyle="->", lw=0.6, color="#0F4D92"))
-    ax.set_xlim(-0.55, 2.70)
+    ax.set_xlim(-0.55, 2.86)
 
     # Panel d: Training shots to target MSE <= 1e-3 + success rate
     ax = axes[1, 1]
@@ -460,7 +461,7 @@ def make_fig4():
     ax.set_xticks(xp)
     ax.set_xticklabels(["$S=10$\n(labels: #/10)", "$S=25$\n(9–10/10)", "$S=100$\n(10/10)"])
     ax.set_ylabel(r"Conditional median shots ($\times 10^8$)")
-    ax.set_title(r"Shots to reach test MSE $\leq 1\times 10^{-3}$")
+    ax.set_title(r"Shots to MSE $\leq 1\times 10^{-3}$", pad=7, fontsize=7.6)
 
     save_fig(fig, "fig4_finite_shot_psr")
 
