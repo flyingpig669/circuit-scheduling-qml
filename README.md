@@ -1,8 +1,8 @@
-# Beyond Uniform Interleaving: Stage Ordering and Encoding Geometry in Data Re-Uploading Quantum Circuits
+# Beyond Uniform Interleaving: Stage Grouping, Ordering, and Encoding Geometry in Data Re-Uploading Quantum Circuits
 
 Code, pre-registration records, raw JSON outputs, statistical tests, and figure/table generation scripts for the manuscript:
 
-> **Beyond uniform interleaving: stage ordering and encoding geometry in data re-uploading quantum circuits**  
+> **Beyond uniform interleaving: stage grouping, ordering, and encoding geometry in data re-uploading quantum circuits**  
 > Chenchen Cui and Zhimin Wang  
 > Faculty of Information Science and Engineering, Ocean University of China, Qingdao 266100, China
 
@@ -10,7 +10,7 @@ Code, pre-registration records, raw JSON outputs, statistical tests, and figure/
 
 Holding qubit count ($n$), total re-uploads ($R$), entangling blocks ($B$), total logical depth ($R+B$), two-qubit gate count ($Bn/2$), and trainable parameter count ($P=(2R+3B)n$) strictly invariant isolates **logical layer order** as a zero-overhead architectural degree of freedom in brick-wall data re-uploading parameterized quantum circuits (DRU-PQCs). This repository reproduces all double-precision Fourier and encoding-parameter QFIM audits (including the complete 128-schedule coupled rank audit at $n=6$ and 6-schedule audit at $n=8$), the 65-schedule learning-rate-tuned regression benchmarks (1D Fourier, 6D Mackey–Glass, 2D Burgers PDE), the 25-pair matched-reversal analysis, seven-scale initialization sweeps, exploratory finite-shot discrete bitstring parameter-shift (PSR) training, leave-one-schedule-out (LOSO) regressions, and all four publication figures and tables.
 
-## Reproducibility Map (Focused Manuscript, v2.0.0)
+## Reproducibility Map (Focused Manuscript)
 
 | Manuscript component | Script | Archived JSON data |
 | :--- | :--- | :--- |
@@ -36,7 +36,7 @@ python scripts/generate_focused_figures.py
 ## Pre-Registration & Archival Provenance
 
 - **Pre-registered predictors (P1–P3):** Frozen in `data/13_preregistration.json` at commit `cece215` prior to training the 56 additional $R=B=8$ schedules.
-- **Zenodo archive:** `https://doi.org/10.5281/zenodo.25080204` (synchronized v2.0.0 release).
+- **Zenodo archive:** Concept DOI `https://doi.org/10.5281/zenodo.25080204` (latest synchronized release).
 
 ## License
 
