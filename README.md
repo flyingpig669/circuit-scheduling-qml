@@ -37,7 +37,7 @@ python scripts/generate_focused_figures.py
 ## Pre-Registration & Archival Provenance
 
 - **Pre-registered predictors (P1–P3):** Frozen in `data/13_preregistration.json` at commit `cece215` prior to training the 56 additional $R=B=8$ schedules.
-- **Zenodo archive:** Concept DOI `https://doi.org/10.5281/zenodo.25080204` (latest synchronized release).
+- **Zenodo archive:** Concept DOI `https://doi.org/10.5281/zenodo.25080203` (always resolves to the latest release; current release `v2.1.0`).
 
 ## License
 
