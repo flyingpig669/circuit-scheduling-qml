@@ -81,7 +81,7 @@ def build_table1() -> str:
     return (
         "\\begin{table}[tbp]\n\\centering\n"
         "\\caption{\\textbf{Exact \\texttt{float64} spectral and encoding-QFIM audit across nine representative fixed-budget schedules ($R=B=8$, total depth $16$, $P=40n$, $4n$ CZ gates).} "
-        "All values are read directly from the unified E1/E4 \\texttt{float64} audit. Shared-band high-frequency prior energy $E_{\\mathrm{hi}}$ ($\\varepsilon=0.25$) is measured over $[13,42]$ at $n=6$ (32 seeds) and $[13,52]$ at $n=8$ (16 seeds). "
+        "Shared-band high-frequency prior energy $E_{\\mathrm{hi}}$ ($\\varepsilon=0.25$) is measured over the common analysis band $[13,42]$ at $n=6$ (32 seeds) and $[13,52]$ at $n=8$ (16 seeds). "
         "Single-input encoding hard rank (threshold $10^{-10}$) saturates Theorem~\\ref{thm:qfim_rank} identically across all audited schedules ($65/65$ at $n=6$, $6/6$ at $n=8$); $\\lambda_{\\min}^+$ gives the median smallest nonzero eigenvalue ($\\varepsilon=1.0$). "
         "Multi-input encoding QFIM ($96\\times 96$, $n=6$, $\\varepsilon=1.0$, 16 inputs $\\times$ 12 seeds) reports effective rank $r_{\\mathrm{eff}}$ and $\\kappa_{90}$. Boldface marks the column optimum.}\n"
         "\\label{tab:geometry}\n\\resizebox{\\textwidth}{!}{%\n"
@@ -118,8 +118,9 @@ def build_table2() -> str:
             ("burgers_pde", "bg6", False),
         ]:
             st = s12[tk]["schedules"][key]["test_500ep_10seeds"]
+            m1x8 = s12[tk]["schedules"]["B1_1x8"]["test_500ep_10seeds"]["mean"]
             sig = key != "B1_1x8" and s12[tk]["contrasts_vs_1x8"][key]["p_raw"] < 0.05
-            dag = "$^\\dagger$" if sig else ""
+            dag = ("$^\\dagger$" if st["mean"] < m1x8 else "$^\\ddagger$") if sig else ""
             txt = fmt_pm_sci(st["mean"], st["std"]) if is_sci else f"{st['mean']:.5f}\\pm {st['std']:.5f}"
             if abs(st["mean"] - mins[mkey]) < 1e-12:
                 cells.append(f"\\textbf{{${txt}$}}{dag}")
@@ -156,8 +157,8 @@ def build_table2() -> str:
         "\\begin{table}[tbp]\n\\centering\n"
         "\\caption{\\textbf{Validation-tuned learning-rate regression benchmarks at $n=6$ ($P=240$) and $n=8$ ($P=320$), 500 epochs, 10 matched seeds ($\\varepsilon=0.25$).} "
         "Each schedule selects its learning rate on an 80/20 train/validation split ($0/36$ boundary hits at $n=6$ over $[0.005,0.90]$; $0/12$ at $n=8$ over $[0.008,1.80]$). "
-        "Entries show test MSE (mean $\\pm$ s.d.). Daggers ($\\dagger$) mark two-sided paired Wilcoxon significance vs.~individually tuned \\sched{1x8} (raw $p<0.05$ at $n=6$; Holm-adjusted $p_{\\mathrm{Holm}}<0.05$ across $m=5$ contrasts per task at $n=8$). "
-        f"Classical \\texttt{{tanh}} MLP references ($P=237\\text{{--}}242$, 500 epochs) are validation-tuned on the matching grid; adding fixed $k=1\\dots 6$ Fourier features ($P=247$) lowers MLP error on Fourier ($\\alpha=0,1$) to ${fmt_pm_sci(m_ff0['mean'], m_ff0['std'])}$ and ${fmt_pm_sci(m_ff1['mean'], m_ff1['std'])}$. Boldface marks the quantum column optimum.}}\n"
+        "Entries show test MSE (mean $\\pm$ s.d.). Daggers ($\\dagger$) mark significantly lower MSE and double daggers ($\\ddagger$) mark significantly higher MSE relative to individually tuned \\sched{1x8} under two-sided paired Wilcoxon tests (raw $p<0.05$ at $n=6$, with $m=8$ Holm sensitivity reported in Appendix~\\ref{app:ablation}; Holm-adjusted $p_{\\mathrm{Holm}}<0.05$ across $m=5$ contrasts per task at $n=8$). "
+        f"Classical \\texttt{{tanh}} MLP references ($P=237\\text{{--}}242$, 500 epochs; protocol in Section~\\ref{{sec:methods}}) are shown for context; adding fixed $k=1\\dots 6$ Fourier features ($P=247$) lowers MLP error on Fourier ($\\alpha=0,1$) to ${fmt_pm_sci(m_ff0['mean'], m_ff0['std'])}$ and ${fmt_pm_sci(m_ff1['mean'], m_ff1['std'])}$. Boldface marks the quantum column optimum.}}\n"
         "\\label{tab:regression}\n\\resizebox{\\textwidth}{!}{%\n"
         "\\begin{tabular}{lcccccc}\n\\toprule\n"
         "Schedule & Fourier ($\\alpha=0$) & Fourier ($\\alpha=1$) & Mackey--Glass & Burgers PDE & Mackey--Glass & Burgers PDE \\\\\n"
@@ -189,9 +190,9 @@ def build_table3() -> str:
     return (
         "\\begin{table}[tbp]\n\\centering\n"
         "\\caption{\\textbf{Strict inside-fold leave-one-schedule-out (LOSO) regression comparing combinatorial descriptors against spectral--QFIM diagnostics.} "
-        "In each fold, task intercepts and feature standardization are estimated solely on the remaining $N-1$ schedules and evaluated relative to the training-fold task-mean null. "
-        "Model~A uses four combinatorial integers ($M, u_1, u_M, \\max_m u_m$); Model~B uses the four log-diagnostics ($\\log_{10} E_{\\mathrm{hi}}$, $\\log_{10}\\lambda_{\\min}^+$, $\\log_{10}\\kappa_{90}$, $\\log_{10} R_{\\mathrm{cap}}$); "
-        "Model~C combines all eight features (omitted on 9-schedule panels where 8 features are underdetermined on 8 training schedules).}\n"
+        "In each fold, task intercepts and feature standardization are estimated solely on the remaining $N-1$ schedules on $\\log_{10}(\\mathrm{MSE})$ targets and evaluated relative to the training-fold task-mean null. "
+        "Model~A uses four elementary combinatorial descriptors ($M, u_1, u_M, \\max_m u_m$); Model~B uses the four log-diagnostics ($\\log_{10} E_{\\mathrm{hi}}$, $\\log_{10}\\lambda_{\\min}^+$, $\\log_{10}\\kappa_{90}$, $\\log_{10} R_{\\mathrm{cap}}$); "
+        "Model~C combines all eight features (omitted on 9-schedule panels where 8 features are underdetermined on 8 training schedules). The 5-task fixed-LR panel adds the 6-qubit Cluster--Ising benchmark (Appendix~\\ref{app:scaling}) to the four regression tasks.}\n"
         "\\label{tab:loso}\n\\resizebox{\\textwidth}{!}{%\n"
         "\\begin{tabular}{lcccccc}\n\\toprule\n"
         "Regression panel (cells) & \\multicolumn{2}{c}{Model A (Combinatorial)} & \\multicolumn{2}{c}{Model B (Spectral + QFIM)} & \\multicolumn{2}{c}{Model C (Combined A+B)} \\\\\n"
@@ -225,7 +226,7 @@ def build_table4() -> str:
                 ph_cell = "---"
             else:
                 ph = ct[k]["p_holm"]
-                ph_cell = f"\\textbf{{{ph:.4f}}}" if ph < 0.05 else f"{ph:.4f}"
+                ph_cell = f"{ph:.4f}$^*$" if ph < 0.05 else f"{ph:.4f}"
             s2 = x["shots_to_target"]["2e-3"]
             s1 = x["shots_to_target"]["1e-3"]
             s2_v = s2["median_total_shots_if_reached"] / 1e8
@@ -243,8 +244,8 @@ def build_table4() -> str:
         "\\begin{table}[tbp]\n\\centering\n"
         "\\caption{\\textbf{Learning-rate-tuned discrete bitstring parameter-shift training on Mackey--Glass ($n=6$, 200 epochs, 10 seeds).} "
         "Every schedule selects its learning rate on an 80/20 validation split over $\\{0.01, 0.03, 0.10, 0.25, 0.60, 1.00\\}$ independently at each shot budget $S \\in \\{10, 25, 100\\}$. "
-        "$\\ell_2$-SNR is the initial gradient signal-to-noise ratio. Training shots to reach exact test MSE $\\le 2\\times 10^{-3}$ and $\\le 1\\times 10^{-3}$ are in units of $10^8$ total circuit shots (conditional median across seeds reaching the threshold, with success count in parentheses). "
-        "Holm-adjusted two-sided paired Wilcoxon $p$-values compare each schedule against tuned \\sched{1x8} within each shot budget ($m=4$). Boldface marks the optimum per shot tier.}\n"
+        "Test MSE reports 10-seed mean $\\pm$ s.d. $\\ell_2$-SNR is the initial gradient signal-to-noise ratio. Retrospective training shots to first attain exact-evaluation test MSE $\\le 2\\times 10^{-3}$ and $\\le 1\\times 10^{-3}$ are in units of $10^8$ total circuit shots (excluding validation-tuning and stopping-rule overhead; conditional median across seeds reaching the threshold, with success count in parentheses). "
+        "Holm-adjusted two-sided paired Wilcoxon $p$-values compare each schedule against tuned \\sched{1x8} within each shot budget ($m=4$); asterisks ($^*$) mark $p_{\\mathrm{Holm}}<0.05$ and boldface marks the column optimum per shot tier.}\n"
         "\\label{tab:psr}\n\\resizebox{\\textwidth}{!}{%\n"
         "\\begin{tabular}{llcccccc}\n\\toprule\n"
         "Shots $S$ & Schedule & Val.~LR & Test MSE ($\\times 10^{-3}$) & $\\ell_2$-SNR & Holm $p$ vs.~\\sched{1x8} & Shots $\\to 2\\times 10^{-3}$ ($\\times 10^8$) & Shots $\\to 1\\times 10^{-3}$ ($\\times 10^8$) \\\\\n\\midrule\n"

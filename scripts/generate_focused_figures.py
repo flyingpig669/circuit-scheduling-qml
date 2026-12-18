@@ -100,7 +100,7 @@ def make_fig1():
                                      facecolor="#EBF3FA", edgecolor="#0F4D92", linewidth=1.1)
     ax0.add_patch(rect_u)
     ax0.text(0.45, 8.35, r"Encoding layer $L_l(x;\phi_l)$", fontsize=7.6, fontweight="bold", color="#0F4D92")
-    ax0.text(0.45, 7.25, r"$\bigotimes_{j=1}^{n} R_Z(\phi_{l,j,1})\,R_Y(\phi_{l,j,0})\,R_X(x_{j\;\mathrm{mod}\;d})$", fontsize=7.2)
+    ax0.text(0.45, 7.25, r"$\bigotimes_{j=0}^{n-1} R_Z(\phi_{l,j,1})\,R_Y(\phi_{l,j,0})\,R_X(x_{j\;\mathrm{mod}\;d})$", fontsize=7.2)
     ax0.text(0.45, 6.10, r"Params: $2n$  |  2Q gates: $0$  |  Count: $R=8$", fontsize=6.2, color="#333333")
 
     # Entangling block box
@@ -108,7 +108,7 @@ def make_fig1():
                                      facecolor="#FDF1E6", edgecolor="#C85A17", linewidth=1.1)
     ax0.add_patch(rect_b)
     ax0.text(0.45, 4.10, r"Entangling block $W_k(\theta_k)$", fontsize=7.6, fontweight="bold", color="#B34D0E")
-    ax0.text(0.45, 3.05, r"$\left(\bigotimes_{j=1}^{n} R_Z(\theta_{k,j,2})\,R_Y(\theta_{k,j,1})\,R_X(\theta_{k,j,0})\right) E_k$", fontsize=7.0)
+    ax0.text(0.45, 3.05, r"$\left(\bigotimes_{j=0}^{n-1} R_Z(\theta_{k,j,2})\,R_Y(\theta_{k,j,1})\,R_X(\theta_{k,j,0})\right) E_k$", fontsize=7.0)
     ax0.text(0.45, 1.92, r"Periodic brick-wall CZ ($E_{\mathrm{even}}/E_{\mathrm{odd}}$)", fontsize=6.4, color="#333333")
     ax0.text(0.45, 1.35, r"Params: $3n$  |  2Q gates: $n/2$  |  Count: $B=8$", fontsize=6.2, color="#333333")
 
@@ -337,7 +337,7 @@ def make_fig3():
             a = np.array(e2["training"][tk][ek]["R2_5_2_1"]["test_500ep_10seeds"]["per_seed"])
             b = np.array(e2["training"][tk][ek]["B1_1x8"]["test_500ep_10seeds"]["per_seed"])
             lr = np.log(b / a)
-            idx = rng.integers(0, len(a), size=(5000, len(a)))
+            idx = rng.integers(0, len(a), size=(10000, len(a)))
             bg = np.exp(np.mean(lr[idx], axis=1))
             gm = float(np.exp(np.mean(lr)))
             geos.append(gm)
