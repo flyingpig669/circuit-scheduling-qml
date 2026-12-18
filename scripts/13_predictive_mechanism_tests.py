@@ -502,8 +502,9 @@ def run_e1_train(results: dict) -> None:
     all65_map = {name: sched for name, _, sched in enumerate_all65()}
     test56 = prereg["test_schedules_56"]
 
-    lrs = [0.015, 0.03, 0.06, 0.15, 0.25, 0.40, 0.60, 0.90]
+    lrs = [0.008, 0.015, 0.03, 0.06, 0.15, 0.25, 0.40, 0.60, 0.90, 1.30, 1.80]
     e1_out = results.get("e1_train", {"lrs": lrs, "tasks": {}})
+    e1_out["lrs_burgers_widened"] = lrs
 
     for task in [make_mackey_glass(), make_burgers_pde()]:
         tkey = task["name"]
@@ -590,7 +591,7 @@ def run_e2(results: dict) -> None:
     t0 = time.time()
     eps_list = [0.02, 0.05, 0.10, 0.25, 0.50, 0.75, 1.0]
     sched_names = ["B1_1x8", "B2_2x4", "B3_4x2", "R1_4_3_1", "R2_5_2_1", "P2_1_2_5", "B0_8_8"]
-    lrs = [0.015, 0.03, 0.06, 0.15, 0.25, 0.40, 0.60, 0.90]
+    lrs = [0.008, 0.015, 0.03, 0.06, 0.15, 0.25, 0.40, 0.60, 0.90, 1.30, 1.80]
     e2_out = results.get("e2_epsilon_sweep", {"eps_list": eps_list, "diagnostics": {}, "training": {}})
 
     # Phase A: Float64 diagnostics (E_hi[13,42], lambda_min+, grad variance) across eps
@@ -738,7 +739,7 @@ def run_e3(results: dict) -> None:
     x_val, y_val = jnp.asarray(x_val_np, dtype=jnp.float32), jnp.asarray(y_val_np, dtype=jnp.float32)
 
     sched_names = ["B1_1x8", "B3_4x2", "R1_4_3_1", "R2_5_2_1", "P2_1_2_5"]
-    lrs = [0.03, 0.10, 0.25, 0.60]
+    lrs = [0.01, 0.03, 0.10, 0.25, 0.60, 1.00]
     shots_list = [10, 25, 100]
     epochs = 200
     bsz = 64
@@ -766,7 +767,7 @@ def run_e3(results: dict) -> None:
                 return {"enc_angles": flat[:n_enc].reshape(8, n_qubits, 2), "var_angles": flat[n_enc:].reshape(8, n_qubits, 3)}
 
             def probs_fn(flat, xb):
-                return jnp.abs(model.statevector(flat_to_params(flat), xb)) ** 2
+                return jnp.abs(model.statevector_batch(flat_to_params(flat), xb)) ** 2
 
             def psr_grad_one_batch(f_cur, xb, yb, bk):
                 kf, kp = jax.random.split(bk)
@@ -924,7 +925,7 @@ def run_e4(results: dict) -> None:
     print("\n=== E4: n=8 (R=B=8, P=320) Diagnostics & LR-Tuned MG/BG ===", flush=True)
     t0 = time.time()
     sched_names = ["B1_1x8", "B2_2x4", "B3_4x2", "R1_4_3_1", "R2_5_2_1", "P2_1_2_5"]
-    lrs = [0.015, 0.03, 0.06, 0.15, 0.25, 0.40, 0.60, 0.90]
+    lrs = [0.008, 0.015, 0.03, 0.06, 0.15, 0.25, 0.40, 0.60, 0.90, 1.30, 1.80]
     e4_out = results.get("e4_n8_check", {"diagnostics_n8": {}, "training_n8": {}})
 
     # Phase A: n=8 float64 E_hi[13,52] and Theorem 1 single-x rank verification
