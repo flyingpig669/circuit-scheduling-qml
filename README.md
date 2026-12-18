@@ -19,6 +19,7 @@ Holding qubit count ($n$), total re-uploads ($R$), entangling blocks ($B$), tota
 | Strict inside-fold LOSO regression (Models A, B, C) | `scripts/14_cross_cell_regression.py` | `data/14_cross_cell_regression.json` |
 | Complete 128-schedule coupled rank audit ($n=6$, incl. all 6 two-reduction schedules) & decoupled consecutive control | `scripts/15_rank_audit_128.py` | `data/15_rank_audit_128.json` |
 | Targeted protocol controls (cohort-matched `1x8`, $M\in\{5,6,7\}$ ladder, 500-ep LR selection, purged Mackey–Glass split) | `scripts/16_reviewer_controls.py` | `data/16_reviewer_controls.json` |
+| QST alignment controls ($n=8, \varepsilon=0.25$ QFIM audit & LR-tuned decoupled reversal controls) | `scripts/17_qst_final_controls.py` | `data/17_qst_final_controls.json` |
 | Main Figures 1–4 (`fig1_scheduling_concept` .. `fig4_finite_shot_psr`) | `scripts/generate_focused_figures.py` | Reads `data/12_`, `data/13_`, `data/15_` |
 | Main Tables 1–4 (`submission_arxiv/tables.tex`) | `scripts/generate_focused_tables.py` | Reads `data/12_`, `data/13_`, `data/14_` |
 

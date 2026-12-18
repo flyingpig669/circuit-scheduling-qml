@@ -28,6 +28,8 @@ D12 = json.loads((DATA / "12_structural_revision_experiments.json").read_text())
 D13 = json.loads((DATA / "13_predictive_mechanism_tests.json").read_text())
 D15_PATH = DATA / "15_rank_audit_128.json"
 D15 = json.loads(D15_PATH.read_text()) if D15_PATH.exists() else None
+D17_PATH = DATA / "17_qst_final_controls.json"
+D17 = json.loads(D17_PATH.read_text()) if D17_PATH.exists() else None
 
 mpl.rcParams.update({
     "font.family": "sans-serif",
@@ -297,23 +299,23 @@ def make_fig2():
     ax.set_title("Exact rank saturation across widths", pad=7, fontsize=7.6)
     ax.legend(loc="upper left")
 
-    # Panel c: Smallest nonzero Fisher eigenvalue separation n=6 vs n=8
+    # Panel c: Smallest nonzero Fisher eigenvalue separation n=6 vs n=8 (training-matched eps=0.25)
     ax = axes[1, 0]
     panel_label(ax, "c")
     s68 = ["B1_1x8", "B2_2x4", "P2_1_2_5", "R2_5_2_1", "R1_4_3_1", "B3_4x2"]
     x_pos = np.arange(len(s68))
     w = 0.36
-    v6 = [diag6[s]["single_eps1.0"]["min_nz_median"] for s in s68]
-    v8 = [diag8[s]["single_eps1.0"]["min_nz_median"] for s in s68]
+    v6 = [diag6[s]["single_eps0.25"]["min_nz_median"] for s in s68]
+    v8 = [D17["part_a_n8_eps025"]["schedules"][s]["single_eps0.25"]["min_nz_median"] for s in s68]
     ax.bar(x_pos - w / 2, v6, width=w, color="#3775BA", label="$n=6$")
     ax.bar(x_pos + w / 2, v8, width=w, color="#D97724", label="$n=8$")
     ax.set_yscale("log")
-    ax.set_ylim(1e-6, 1.5)
+    ax.set_ylim(5e-6, 0.45)
     ax.set_xticks(x_pos)
     ax.set_xticklabels([SHORT[s] for s in s68])
-    ax.set_ylabel(r"Median $\lambda_{\min}^{+}$ ($\varepsilon=1.0$)")
-    ax.set_title(r"Smallest nonzero eigenvalue ($n=6$ vs. $n=8$)", pad=7, fontsize=7.6)
-    ax.annotate("6,433× ($n=6$)\n51,810× ($n=8$)", xy=(5.15, 0.256), xytext=(2.4, 0.45),
+    ax.set_ylabel(r"Median $\lambda_{\min}^{+}$ ($\varepsilon=0.25$)")
+    ax.set_title(r"Smallest nonzero eigenvalue ($\varepsilon=0.25$)", pad=7, fontsize=7.6)
+    ax.annotate("1,993× ($n=6$)\n516× ($n=8$)", xy=(5.15, 0.064), xytext=(2.5, 0.14),
                 fontsize=6.3, fontweight="bold", color="#222222",
                 arrowprops=dict(arrowstyle="->", lw=0.7, color="#333333"))
     ax.legend(loc="upper left")

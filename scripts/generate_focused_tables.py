@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 D12 = json.loads((ROOT / "data" / "12_structural_revision_experiments.json").read_text())
 D13 = json.loads((ROOT / "data" / "13_predictive_mechanism_tests.json").read_text())
 D14 = json.loads((ROOT / "data" / "14_cross_cell_regression.json").read_text())
+D17 = json.loads((ROOT / "data" / "17_qst_final_controls.json").read_text())
 OUT = ROOT / "submission_arxiv" / "tables.tex"
 
 ORIG9 = [
@@ -50,13 +51,14 @@ def holm_adjust(p_map: dict[str, float]) -> dict[str, float]:
 def build_table1() -> str:
     d6 = D13["e1_diag"]["schedules"]
     d8 = D13["e4_n8_check"]["diagnostics_n8"]
+    d8_025 = D17["part_a_n8_eps025"]["schedules"]
 
     max_ehi6 = max(d6[k]["e_hi"]["mean"] for k, _ in ORIG9)
-    max_lmin6 = max(d6[k]["single_eps1.0"]["min_nz_median"] for k, _ in ORIG9)
+    max_lmin6 = max(d6[k]["single_eps0.25"]["min_nz_median"] for k, _ in ORIG9)
     max_reff6 = max(d6[k]["multi_enc"]["eps_1.00"]["reff_mean"] for k, _ in ORIG9)
     min_k906 = min(d6[k]["multi_enc"]["eps_1.00"]["k90_mean"] for k, _ in ORIG9)
     max_ehi8 = max(d8[k]["e_hi"]["mean"] for k in d8)
-    max_lmin8 = max(d8[k]["single_eps1.0"]["min_nz_median"] for k in d8)
+    max_lmin8 = max(d8_025[k]["single_eps0.25"]["min_nz_median"] for k in d8_025)
 
     rows = []
     for key, lbl in ORIG9:
@@ -64,8 +66,8 @@ def build_table1() -> str:
         ehi6 = f"{x6['e_hi']['mean']:.2f}\\pm {x6['e_hi']['std']:.2f}"
         ehi6 = f"\\textbf{{${ehi6}$}}" if abs(x6["e_hi"]["mean"] - max_ehi6) < 1e-9 else f"${ehi6}$"
         rk6 = f"{x6['single_eps1.0']['unique_ranks'][0]} ({x6['thm1_cap']})"
-        lm6 = fmt_sci(x6["single_eps1.0"]["min_nz_median"])
-        lm6 = f"\\textbf{{${lm6}$}}" if abs(x6["single_eps1.0"]["min_nz_median"] - max_lmin6) < 1e-12 else f"${lm6}$"
+        lm6 = fmt_sci(x6["single_eps0.25"]["min_nz_median"])
+        lm6 = f"\\textbf{{${lm6}$}}" if abs(x6["single_eps0.25"]["min_nz_median"] - max_lmin6) < 1e-12 else f"${lm6}$"
         rf6_v = x6["multi_enc"]["eps_1.00"]["reff_mean"]
         rf6_s = x6["multi_enc"]["eps_1.00"]["reff_std"]
         rf6 = f"{rf6_v:.2f}\\pm {rf6_s:.2f}"
@@ -79,8 +81,8 @@ def build_table1() -> str:
             x8 = d8[key]
             ehi8 = f"{x8['e_hi']['mean']:.2f}\\pm {x8['e_hi']['std']:.2f}"
             ehi8 = f"\\textbf{{${ehi8}$}}" if abs(x8["e_hi"]["mean"] - max_ehi8) < 1e-9 else f"${ehi8}$"
-            rk8 = f"{x8['single_eps1.0']['unique_ranks'][0]} ({x8['thm1_cap']})"
-            lm8_v = x8["single_eps1.0"]["min_nz_median"]
+            rk8 = f"{d8_025[key]['single_eps0.25']['unique_ranks'][0]} ({x8['thm1_cap']})"
+            lm8_v = d8_025[key]["single_eps0.25"]["min_nz_median"]
             lm8 = fmt_sci(lm8_v)
             lm8 = f"\\textbf{{${lm8}$}}" if abs(lm8_v - max_lmin8) < 1e-12 else f"${lm8}$"
             col8 = f"{rk8} / {lm8}"
@@ -93,14 +95,14 @@ def build_table1() -> str:
     return (
         "\\begin{table}[tbp]\n\\centering\n"
         "\\caption{\\textbf{Exact \\texttt{float64} spectral and encoding-parameter QFIM audit across nine representative fixed-budget schedules ($R=B=8$, total depth $16$, $P=40n$, $4n$ CZ gates).} "
-        "High-frequency prior energy $E_{\\mathrm{hi}}$ ($\\varepsilon=0.25$) is normalized within the common non-DC analysis band ($[1,42]$ at $n=6$, 32 seeds; $[1,52]$ at $n=8$, 16 seeds), excluding frequencies above its upper cutoff. "
-        "Single-input encoding-parameter hard rank (threshold $10^{-10}$) saturates Theorem~\\ref{thm:qfim_rank} identically across all audited schedules ($128/128$ coupled compositions at $n=6$, $6/6$ at $n=8$); $\\lambda_{\\min}^+$ gives the median smallest nonzero eigenvalue ($\\varepsilon=1.0$). "
+        "Scalar ($d=1$) high-frequency prior energy $E_{\\mathrm{hi}}$ ($\\varepsilon=0.25$) is normalized within the common non-DC analysis band ($[1,42]$ at $n=6$, 32 seeds; $[1,52]$ at $n=8$, 16 seeds), excluding frequencies above its upper cutoff. "
+        "Single-input encoding-parameter hard rank (threshold $10^{-10}$) saturates Theorem~\\ref{thm:qfim_rank} identically across all audited schedules ($128/128$ coupled compositions at $n=6$, $6/6$ at $n=8$); $\\lambda_{\\min}^+$ gives the median smallest nonzero eigenvalue at the training initialization scale $\\varepsilon=0.25$ (full-scale $\\varepsilon=1.0$ ratios are reported in the text). "
         "Input-averaged encoding QFIM ($\\overline{F}_\\phi$, $96\\times 96$, $n=6$, $\\varepsilon=1.0$, 16 inputs $\\times$ 12 seeds) reports effective rank $r_{\\mathrm{eff}}$ and $\\kappa_{90}$. Boldface marks the column optimum.}\n"
         "\\label{tab:geometry}\n\\resizebox{\\textwidth}{!}{%\n"
         "\\begin{tabular}{lccccccc}\n\\toprule\n"
         "Schedule & $E_{\\mathrm{hi}}[13,42]$ & Single-$x$ rank & Single-$x$ $\\lambda_{\\min}^+$ & \\multicolumn{2}{c}{Input-avg.~$\\overline{F}_\\phi$ ($n=6, \\varepsilon=1.0$)} & $E_{\\mathrm{hi}}[13,52]$ & Single-$x$ rank / $\\lambda_{\\min}^+$ \\\\\n"
         "\\cmidrule(lr){5-6}\n"
-        " & ($n=6$, \\%) & $n=6$ (Thm.~1) & ($n=6$, med) & $r_{\\mathrm{eff}}\\uparrow$ & $\\kappa_{90}\\downarrow$ & ($n=8$, \\%) & ($n=8$, Thm.~1 / med) \\\\\n\\midrule\n"
+        " & ($n=6$, \\%) & $n=6$ (Thm.~1) & ($n=6, \\varepsilon=0.25$) & $r_{\\mathrm{eff}}\\uparrow$ & $\\kappa_{90}\\downarrow$ & ($n=8$, \\%) & ($n=8$, Thm.~1 / $\\varepsilon=0.25$) \\\\\n\\midrule\n"
         + "\n".join(rows)
         + "\n\\bottomrule\n\\end{tabular}}\n\\end{table}\n"
     )
