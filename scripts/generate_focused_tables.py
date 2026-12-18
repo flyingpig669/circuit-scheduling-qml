@@ -35,6 +35,18 @@ def fmt_pm_sci(m: float, s: float) -> str:
     return f"({mm:.2f}\\pm {ss:.2f})\\times 10^{{{exp}}}"
 
 
+def holm_adjust(p_map: dict[str, float]) -> dict[str, float]:
+    items = sorted(p_map.items(), key=lambda kv: kv[1])
+    m = len(items)
+    adj = {}
+    running_max = 0.0
+    for i, (k, p) in enumerate(items):
+        val = min(1.0, (m - i) * p)
+        running_max = max(running_max, val)
+        adj[k] = running_max
+    return adj
+
+
 def build_table1() -> str:
     d6 = D13["e1_diag"]["schedules"]
     d8 = D13["e4_n8_check"]["diagnostics_n8"]
@@ -80,13 +92,13 @@ def build_table1() -> str:
 
     return (
         "\\begin{table}[tbp]\n\\centering\n"
-        "\\caption{\\textbf{Exact \\texttt{float64} spectral and encoding-QFIM audit across nine representative fixed-budget schedules ($R=B=8$, total depth $16$, $P=40n$, $4n$ CZ gates).} "
-        "Shared-band high-frequency prior energy $E_{\\mathrm{hi}}$ ($\\varepsilon=0.25$) is measured over the common analysis band $[13,42]$ at $n=6$ (32 seeds) and $[13,52]$ at $n=8$ (16 seeds). "
-        "Single-input encoding hard rank (threshold $10^{-10}$) saturates Theorem~\\ref{thm:qfim_rank} identically across all audited schedules ($65/65$ at $n=6$, $6/6$ at $n=8$); $\\lambda_{\\min}^+$ gives the median smallest nonzero eigenvalue ($\\varepsilon=1.0$). "
-        "Multi-input encoding QFIM ($96\\times 96$, $n=6$, $\\varepsilon=1.0$, 16 inputs $\\times$ 12 seeds) reports effective rank $r_{\\mathrm{eff}}$ and $\\kappa_{90}$. Boldface marks the column optimum.}\n"
+        "\\caption{\\textbf{Exact \\texttt{float64} spectral and encoding-parameter QFIM audit across nine representative fixed-budget schedules ($R=B=8$, total depth $16$, $P=40n$, $4n$ CZ gates).} "
+        "High-frequency prior energy $E_{\\mathrm{hi}}$ ($\\varepsilon=0.25$) is normalized within the common non-DC analysis band ($[1,42]$ at $n=6$, 32 seeds; $[1,52]$ at $n=8$, 16 seeds), excluding frequencies above its upper cutoff. "
+        "Single-input encoding-parameter hard rank (threshold $10^{-10}$) saturates Theorem~\\ref{thm:qfim_rank} identically across all audited schedules ($128/128$ coupled compositions at $n=6$, $6/6$ at $n=8$); $\\lambda_{\\min}^+$ gives the median smallest nonzero eigenvalue ($\\varepsilon=1.0$). "
+        "Input-averaged encoding QFIM ($\\overline{F}_\\phi$, $96\\times 96$, $n=6$, $\\varepsilon=1.0$, 16 inputs $\\times$ 12 seeds) reports effective rank $r_{\\mathrm{eff}}$ and $\\kappa_{90}$. Boldface marks the column optimum.}\n"
         "\\label{tab:geometry}\n\\resizebox{\\textwidth}{!}{%\n"
         "\\begin{tabular}{lccccccc}\n\\toprule\n"
-        "Schedule & $E_{\\mathrm{hi}}[13,42]$ & Single-$x$ rank & Single-$x$ $\\lambda_{\\min}^+$ & \\multicolumn{2}{c}{Multi-$x$ ENC QFIM ($n=6, \\varepsilon=1.0$)} & $E_{\\mathrm{hi}}[13,52]$ & Single-$x$ rank / $\\lambda_{\\min}^+$ \\\\\n"
+        "Schedule & $E_{\\mathrm{hi}}[13,42]$ & Single-$x$ rank & Single-$x$ $\\lambda_{\\min}^+$ & \\multicolumn{2}{c}{Input-avg.~$\\overline{F}_\\phi$ ($n=6, \\varepsilon=1.0$)} & $E_{\\mathrm{hi}}[13,52]$ & Single-$x$ rank / $\\lambda_{\\min}^+$ \\\\\n"
         "\\cmidrule(lr){5-6}\n"
         " & ($n=6$, \\%) & $n=6$ (Thm.~1) & ($n=6$, med) & $r_{\\mathrm{eff}}\\uparrow$ & $\\kappa_{90}\\downarrow$ & ($n=8$, \\%) & ($n=8$, Thm.~1 / med) \\\\\n\\midrule\n"
         + "\n".join(rows)
@@ -108,6 +120,11 @@ def build_table2() -> str:
         "bg8": min(e4["burgers_pde"]["schedules"][k]["test_500ep_10seeds"]["mean"] for k in e4["burgers_pde"]["schedules"]),
     }
 
+    holm_n6 = {}
+    for tk in ["fourier_1d_a0.0", "fourier_1d_a1.0", "mackey_glass", "burgers_pde"]:
+        p_map = {k: s12[tk]["contrasts_vs_1x8"][k]["p_raw"] for k, _ in ORIG9 if k != "B1_1x8"}
+        holm_n6[tk] = holm_adjust(p_map)
+
     rows = []
     for key, lbl in ORIG9:
         cells = []
@@ -119,7 +136,7 @@ def build_table2() -> str:
         ]:
             st = s12[tk]["schedules"][key]["test_500ep_10seeds"]
             m1x8 = s12[tk]["schedules"]["B1_1x8"]["test_500ep_10seeds"]["mean"]
-            sig = key != "B1_1x8" and s12[tk]["contrasts_vs_1x8"][key]["p_raw"] < 0.05
+            sig = key != "B1_1x8" and holm_n6[tk][key] < 0.05
             dag = ("$^\\dagger$" if st["mean"] < m1x8 else "$^\\ddagger$") if sig else ""
             txt = fmt_pm_sci(st["mean"], st["std"]) if is_sci else f"{st['mean']:.5f}\\pm {st['std']:.5f}"
             if abs(st["mean"] - mins[mkey]) < 1e-12:
@@ -157,7 +174,7 @@ def build_table2() -> str:
         "\\begin{table}[tbp]\n\\centering\n"
         "\\caption{\\textbf{Validation-tuned learning-rate regression benchmarks at $n=6$ ($P=240$) and $n=8$ ($P=320$), 500 epochs, 10 matched seeds ($\\varepsilon=0.25$).} "
         "Each schedule selects its learning rate on an 80/20 train/validation split ($0/36$ boundary hits at $n=6$ over $[0.005,0.90]$; $0/12$ at $n=8$ over $[0.008,1.80]$). "
-        "Entries show test MSE (mean $\\pm$ s.d.). Daggers ($\\dagger$) mark significantly lower MSE and double daggers ($\\ddagger$) mark significantly higher MSE relative to individually tuned \\sched{1x8} under two-sided paired Wilcoxon tests (raw $p<0.05$ at $n=6$, with $m=8$ Holm sensitivity reported in Appendix~\\ref{app:ablation}; Holm-adjusted $p_{\\mathrm{Holm}}<0.05$ across $m=5$ contrasts per task at $n=8$). "
+        "Entries show test MSE (mean $\\pm$ s.d.). Daggers ($\\dagger$) mark significantly lower MSE and double daggers ($\\ddagger$) mark significantly higher MSE relative to individually tuned \\sched{1x8} under Holm--Bonferroni-adjusted two-sided paired Wilcoxon tests ($p_{\\mathrm{Holm}}<0.05$; $m=8$ contrasts per task at $n=6$, $m=5$ at $n=8$). "
         f"Classical \\texttt{{tanh}} MLP references ($P=237\\text{{--}}242$, 500 epochs; protocol in Section~\\ref{{sec:methods}}) are shown for context; adding fixed $k=1\\dots 6$ Fourier features ($P=247$) lowers MLP error on Fourier ($\\alpha=0,1$) to ${fmt_pm_sci(m_ff0['mean'], m_ff0['std'])}$ and ${fmt_pm_sci(m_ff1['mean'], m_ff1['std'])}$. Boldface marks the quantum column optimum.}}\n"
         "\\label{tab:regression}\n\\resizebox{\\textwidth}{!}{%\n"
         "\\begin{tabular}{lcccccc}\n\\toprule\n"
@@ -175,8 +192,6 @@ def build_table3() -> str:
         ("panel_65x1_bg_only", "Burgers PDE, 65 schedules (LR-tuned, 65)", True),
         ("panel_65x1_mg_only", "Mackey--Glass, 65 schedules (LR-tuned, 65)", True),
         ("panel_65x2_lr_tuned_130cells", "Pooled MG+BG, 65 schedules (LR-tuned, 130)", True),
-        ("panel_9x4_lr_tuned_36cells", "9 schedules $\\times$ 4 tasks (LR-tuned, 36)", False),
-        ("panel_9x5_fixed_lr_45cells", "9 schedules $\\times$ 5 tasks (fixed LR, 45)", False),
     ]
     rows = []
     for key, lbl, show_c in order:
@@ -192,7 +207,7 @@ def build_table3() -> str:
         "\\caption{\\textbf{Strict inside-fold leave-one-schedule-out (LOSO) regression comparing combinatorial descriptors against spectral--QFIM diagnostics.} "
         "In each fold, task intercepts and feature standardization are estimated solely on the remaining $N-1$ schedules on $\\log_{10}(\\mathrm{MSE})$ targets and evaluated relative to the training-fold task-mean null. "
         "Model~A uses four elementary combinatorial descriptors ($M, u_1, u_M, \\max_m u_m$); Model~B uses the four log-diagnostics ($\\log_{10} E_{\\mathrm{hi}}$, $\\log_{10}\\lambda_{\\min}^+$, $\\log_{10}\\kappa_{90}$, $\\log_{10} R_{\\mathrm{cap}}$); "
-        "Model~C combines all eight features (omitted on 9-schedule panels where 8 features are underdetermined on 8 training schedules). The 5-task fixed-LR panel adds the 6-qubit Cluster--Ising benchmark (Appendix~\\ref{app:scaling}) to the four regression tasks.}\n"
+        "Model~C combines all eight features. Nine-schedule multi-task LOSO panels and \\sched{1x8}-deletion sensitivity are reported in Appendix~\\ref{app:ablation}.}\n"
         "\\label{tab:loso}\n\\resizebox{\\textwidth}{!}{%\n"
         "\\begin{tabular}{lcccccc}\n\\toprule\n"
         "Regression panel (cells) & \\multicolumn{2}{c}{Model A (Combinatorial)} & \\multicolumn{2}{c}{Model B (Spectral + QFIM)} & \\multicolumn{2}{c}{Model C (Combined A+B)} \\\\\n"
@@ -244,7 +259,7 @@ def build_table4() -> str:
         "\\begin{table}[tbp]\n\\centering\n"
         "\\caption{\\textbf{Learning-rate-tuned discrete bitstring parameter-shift training on Mackey--Glass ($n=6$, 200 epochs, 10 seeds).} "
         "Every schedule selects its learning rate on an 80/20 validation split over $\\{0.01, 0.03, 0.10, 0.25, 0.60, 1.00\\}$ independently at each shot budget $S \\in \\{10, 25, 100\\}$. "
-        "Test MSE reports 10-seed mean $\\pm$ s.d. $\\ell_2$-SNR is the initial gradient signal-to-noise ratio. Retrospective training shots to first attain exact-evaluation test MSE $\\le 2\\times 10^{-3}$ and $\\le 1\\times 10^{-3}$ are in units of $10^8$ total circuit shots (excluding validation-tuning and stopping-rule overhead; conditional median across seeds reaching the threshold, with success count in parentheses). "
+        "Test MSE reports 10-seed mean $\\pm$ s.d. $\\ell_2$-SNR is the initial gradient signal-to-noise ratio. Retrospective training shots to first attain exact-evaluation test MSE $\\le 2\\times 10^{-3}$ and $\\le 1\\times 10^{-3}$ are in units of $10^8$ total circuit shots (excluding the $1.293\\times 10^9 S$ six-rate validation search per schedule and stopping-rule overhead; conditional median across seeds reaching the threshold, with success count in parentheses). "
         "Holm-adjusted two-sided paired Wilcoxon $p$-values compare each schedule against tuned \\sched{1x8} within each shot budget ($m=4$); asterisks ($^*$) mark $p_{\\mathrm{Holm}}<0.05$ and boldface marks the column optimum per shot tier.}\n"
         "\\label{tab:psr}\n\\resizebox{\\textwidth}{!}{%\n"
         "\\begin{tabular}{llcccccc}\n\\toprule\n"

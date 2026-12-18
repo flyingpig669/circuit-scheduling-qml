@@ -14,11 +14,11 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 
-SKILL_SCRIPTS = Path("/Users/ccc/.gemini/config/skills/nature-figure/scripts")
+SKILL_SCRIPTS = Path(os.environ.get("NATURE_FIGURE_SCRIPTS", "")) if "NATURE_FIGURE_SCRIPTS" in os.environ else None
 sys.path.insert(0, str(SKILL_SCRIPTS))
 from audit_panel_alignment import require_matplotlib_panel_alignment
 
-PROJECT = Path("/Users/ccc/.gemini/antigravity/scratch/nonuniform-dru-pqc")
+PROJECT = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT / "data"
 FIG_DIR = PROJECT / "figures"
 TAB_DIR = PROJECT / "tables"

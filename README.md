@@ -1,47 +1,41 @@
-# Circuit Scheduling Shapes Learning Dynamics in Resource-Constrained Quantum Models
+# Beyond Uniform Interleaving: Stage Ordering and Encoding Geometry in Data Re-Uploading Quantum Circuits
 
-Code, raw JSON outputs, statistical tests, and figure-generation scripts for the manuscript:
+Code, pre-registration records, raw JSON outputs, statistical tests, and figure/table generation scripts for the manuscript:
 
-> **Circuit scheduling shapes learning dynamics in resource-constrained quantum models**  
+> **Beyond uniform interleaving: stage ordering and encoding geometry in data re-uploading quantum circuits**  
 > Chenchen Cui and Zhimin Wang  
 > Faculty of Information Science and Engineering, Ocean University of China, Qingdao 266100, China
 
 ## Overview
 
-Under strictly conserved qubit count ($n$), total re-uploading count ($R=B$), trainable parameter count ($P$), and two-qubit entangling gate count, **circuit scheduling**—how encoding and entangling primitives are grouped along depth—acts as an independent structural degree of freedom. This repository reproduces all analytical diagnostics, multi-domain benchmarks, NISQ discrete-shot and composite density-matrix noise simulations, physics-informed differential quantum circuit (DQC) experiments, and publication figures.
+Holding qubit count ($n$), total re-uploads ($R$), entangling blocks ($B$), total logical depth ($R+B$), two-qubit gate count ($Bn/2$), and trainable parameter count ($P=(2R+3B)n$) strictly invariant isolates **logical layer order** as a zero-overhead architectural degree of freedom in brick-wall data re-uploading parameterized quantum circuits (DRU-PQCs). This repository reproduces all double-precision Fourier and encoding-parameter QFIM audits (including the complete 128-schedule coupled rank audit at $n=6$ and 6-schedule audit at $n=8$), the 65-schedule learning-rate-tuned regression benchmarks (1D Fourier, 6D Mackey–Glass, 2D Burgers PDE), the 25-pair matched-reversal analysis, seven-scale initialization sweeps, exploratory finite-shot discrete bitstring parameter-shift (PSR) training, leave-one-schedule-out (LOSO) regressions, and all four publication figures and tables.
 
-## Repository Structure
+## Reproducibility Map (Focused Manuscript, v2.0.0)
 
-```text
-circuit-scheduling-qml/
-├── src/dru_pqc/                 # Core DRU-PQC simulator, entanglers, schedules, QFIM, Pauli-path tools
-├── scripts/
-│   ├── 01_mechanism_audit.py                # Spectral energy, light-cone, QFIM, and gradient audits
-│   ├── 02_train_benchmarks.py               # 7-domain non-image benchmark training
-│   ├── 03_nisq_and_ablations.py             # Topology, init scale, decoupled, and noise ablations
-│   ├── 04_dqc_pde_solver.py                 # Physics-informed DQC Riccati ODE & Burgers PDE
-│   ├── 05_joint_depth_width_scaling.py      # Joint depth-width scaling (n = L = 4..12)
-│   ├── 06_verify_theorems.py                # Exact algebraic & rank-cap theorem checks
-│   ├── 07_eval_251.py                       # Asymmetric 2-5-1 schedule evaluation
-│   ├── 08a_exact_f64_audits.py              # Double-precision float64 spectral & QFIM audits
-│   ├── 08b_ablations_and_tuning.py          # Learning-rate, 2-stage, and commuting-Rx ablations
-│   ├── 08c_discrete_shots_and_composite_noise.py # 64-outcome bitstring PSR & 64x64 Kraus noise
-│   ├── 08d_budget_generality_R6_R10.py      # Budget generality for R = B = 6 and 10
-│   ├── 09_final_controls.py                 # 10-seed NISQ controls & widened LR tuning
-│   ├── 10_v4_stats_and_mlp.py               # Holm-Bonferroni stats & parameter-matched MLP baselines
-│   ├── compute_paired_stats.py              # Paired Wilcoxon signed-rank & Holm-Bonferroni tests
-│   └── generate_figures_and_tables.py       # Reproduces Figures 1-5 and LaTeX tables
-├── data/                        # Raw verified JSON results for all experiments
-└── figures/                     # Generated publication figures (PDF & PNG)
-```
+| Manuscript component | Script | Archived JSON data |
+| :--- | :--- | :--- |
+| Primary 9-schedule LR-tuned benchmarks ($n=6$) & classical MLPs | `scripts/12_structural_revision_experiments.py` | `data/12_structural_revision_experiments.json` |
+| 65-schedule diagnostics, pre-registration, 56-schedule training, $\varepsilon$-sweep, finite-shot PSR, $n=8$ check | `scripts/13_predictive_mechanism_tests.py` | `data/13_preregistration.json`, `data/13_predictive_mechanism_tests.json` |
+| Strict inside-fold LOSO regression (Models A, B, C) | `scripts/14_cross_cell_regression.py` | `data/14_cross_cell_regression.json` |
+| Complete 128-schedule coupled rank audit ($n=6$, incl. all 6 two-reduction schedules) & decoupled consecutive control | `scripts/15_rank_audit_128.py` | `data/15_rank_audit_128.json` |
+| Main Figures 1–4 (`fig1_scheduling_concept` .. `fig4_finite_shot_psr`) | `scripts/generate_focused_figures.py` | Reads `data/12_`, `data/13_`, `data/15_` |
+| Main Tables 1–4 (`submission_arxiv/tables.tex`) | `scripts/generate_focused_tables.py` | Reads `data/12_`, `data/13_`, `data/14_` |
+
+*Note: Earlier exploratory scripts (`scripts/01_`–`11_`) and their JSON outputs are retained in the repository for archival provenance of appendix controls (scaling, budget generality, decoupled/commuting ablations, and composite density-matrix noise).*
 
 ## Quick Start
 
 ```bash
 pip install -r requirements.txt
 export PYTHONPATH=src
-python scripts/generate_figures_and_tables.py
+python scripts/generate_focused_tables.py
+python scripts/generate_focused_figures.py
 ```
+
+## Pre-Registration & Archival Provenance
+
+- **Pre-registered predictors (P1–P3):** Frozen in `data/13_preregistration.json` at commit `cece215` prior to training the 56 additional $R=B=8$ schedules.
+- **Zenodo archive:** `https://doi.org/10.5281/zenodo.25080204` (synchronized v2.0.0 release).
 
 ## License
 

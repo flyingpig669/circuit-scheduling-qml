@@ -26,6 +26,8 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 D12 = json.loads((DATA / "12_structural_revision_experiments.json").read_text())
 D13 = json.loads((DATA / "13_predictive_mechanism_tests.json").read_text())
+D15_PATH = DATA / "15_rank_audit_128.json"
+D15 = json.loads(D15_PATH.read_text()) if D15_PATH.exists() else None
 
 mpl.rcParams.update({
     "font.family": "sans-serif",
@@ -194,15 +196,22 @@ def make_fig2():
     ax.set_ylabel(r"Shared-band $E_{\mathrm{hi}}[13,42]$ (%)")
     ax.set_title("Spectral–geometric trade-off (65 schedules)", pad=7, fontsize=7.6)
 
-    # Panel b: Exact Theorem 1 verification (65 at n=6 + 6 at n=8)
+    # Panel b: Exact Theorem 1 verification (all 128 at n=6 + 6 at n=8)
     ax = axes[0, 1]
     panel_label(ax, "b")
-    t6 = [diag6[s]["thm1_cap"] for s in names6]
-    n6 = [diag6[s]["single_eps1.0"]["unique_ranks"][0] for s in names6]
+    if D15 is not None:
+        c128 = D15["coupled_schedules"]
+        t6 = [c128[s]["thm1_cap"] for s in c128]
+        n6 = [c128[s]["unique_ranks"][0] for s in c128]
+        lbl6 = r"$n=6$ (128/128 exact, all $M\leq 8$)"
+    else:
+        t6 = [diag6[s]["thm1_cap"] for s in names6]
+        n6 = [diag6[s]["single_eps1.0"]["unique_ranks"][0] for s in names6]
+        lbl6 = r"$n=6$ (65/65 exact, 1,040 evals)"
     t8 = [diag8[s]["thm1_cap"] for s in diag8]
     n8 = [diag8[s]["single_eps1.0"]["unique_ranks"][0] for s in diag8]
     ax.plot([0, 130], [0, 130], "--", color="#888888", lw=0.9, label="Exact saturation ($y=x$)", zorder=1)
-    ax.scatter(t6, n6, s=26, color="#0F4D92", alpha=0.85, label=r"$n=6$ (65/65 exact, 1,040 evals)", zorder=3)
+    ax.scatter(t6, n6, s=26, color="#0F4D92", alpha=0.85, label=lbl6, zorder=3)
     ax.scatter(t8, n8, s=42, marker="s", color="#D97724", edgecolors="white", lw=0.5, label=r"$n=8$ (6/6 exact)", zorder=4)
     ax.set_xlim(4, 130)
     ax.set_ylim(4, 130)
@@ -250,9 +259,9 @@ def make_fig2():
         ax.annotate(SHORT[s], (diag6[s]["multi_enc"]["eps_1.00"]["reff_mean"], diag6[s]["multi_enc"]["eps_1.00"]["k90_mean"]),
                     xytext=(dx, dy), textcoords="offset points", fontsize=6.2, fontweight="bold")
     ax.set_ylim(3.5, 10.3)
-    ax.set_xlabel(r"Multi-input encoding effective rank $r_{\mathrm{eff}}$")
+    ax.set_xlabel(r"Input-averaged encoding effective rank $r_{\mathrm{eff}}$")
     ax.set_ylabel(r"Encoding condition number $\kappa_{90}$ ($\downarrow$)")
-    ax.set_title(r"Multi-input geometry (65 schedules, $\varepsilon=1.0$)", pad=7, fontsize=7.6)
+    ax.set_title(r"Input-averaged $\overline{F}_{\phi}$ (65 schedules, $\varepsilon=1.0$)", pad=7, fontsize=7.6)
     ax.legend(loc="upper right", ncol=2, columnspacing=0.6, handletextpad=0.3)
 
     save_fig(fig, "fig2_spectral_geometry_65")

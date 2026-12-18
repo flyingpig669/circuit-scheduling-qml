@@ -6,7 +6,7 @@ import pathlib
 import numpy as np
 from scipy.stats import wilcoxon
 
-ROOT = pathlib.Path("/Users/ccc/.gemini/antigravity/scratch/nonuniform-dru-pqc")
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 
 ALL9 = ["B0_8_8", "B3_4x2", "B2_2x4", "B1_1x8", "P1_1_3_4", "P2_1_2_5", "M1_2_5_1", "R1_4_3_1", "R2_5_2_1"]

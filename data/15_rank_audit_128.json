@@ -1,0 +1,3929 @@
+{
+  "n_qubits": 6,
+  "R": 8,
+  "B": 8,
+  "tol": 1e-10,
+  "evals_per_schedule": 4,
+  "total_coupled_schedules": 128,
+  "total_coupled_evals": 512,
+  "coupled_mismatches": 0,
+  "trigger_distribution": {
+    "0": 54,
+    "1": 68,
+    "2": 6
+  },
+  "two_trigger_schedules": [
+    {
+      "name": "1-1-2-1-3",
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ]
+    },
+    {
+      "name": "1-1-3-1-2",
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ]
+    },
+    {
+      "name": "2-1-2-1-2",
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ]
+    },
+    {
+      "name": "1-1-1-2-1-2",
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ]
+    },
+    {
+      "name": "1-1-2-1-1-2",
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ]
+    },
+    {
+      "name": "1-1-2-1-2-1",
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ]
+    }
+  ],
+  "decoupled_consecutive_control": {
+    "schedule": [
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "n_internal_reductions": 2,
+    "thm1_cap": 54,
+    "unique_ranks": [
+      54
+    ],
+    "exact_match": true,
+    "min_nz_median": 0.03736065526688831
+  },
+  "coupled_schedules": {
+    "8": {
+      "schedule": [
+        [
+          8,
+          8
+        ]
+      ],
+      "M": 1,
+      "n_internal_reductions": 0,
+      "thm1_cap": 12,
+      "unique_ranks": [
+        12
+      ],
+      "exact_match": true,
+      "min_nz_median": 3.22307944411603
+    },
+    "1-7": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "M": 2,
+      "n_internal_reductions": 0,
+      "thm1_cap": 18,
+      "unique_ranks": [
+        18
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.10177020048085696
+    },
+    "2-6": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          6,
+          6
+        ]
+      ],
+      "M": 2,
+      "n_internal_reductions": 0,
+      "thm1_cap": 30,
+      "unique_ranks": [
+        30
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.00600504178448904
+    },
+    "3-5": {
+      "schedule": [
+        [
+          3,
+          3
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "M": 2,
+      "n_internal_reductions": 0,
+      "thm1_cap": 30,
+      "unique_ranks": [
+        30
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.27116317516449445
+    },
+    "4-4": {
+      "schedule": [
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "M": 2,
+      "n_internal_reductions": 0,
+      "thm1_cap": 30,
+      "unique_ranks": [
+        30
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.3436125156423485
+    },
+    "5-3": {
+      "schedule": [
+        [
+          5,
+          5
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "M": 2,
+      "n_internal_reductions": 0,
+      "thm1_cap": 30,
+      "unique_ranks": [
+        30
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.10827690208831892
+    },
+    "6-2": {
+      "schedule": [
+        [
+          6,
+          6
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 2,
+      "n_internal_reductions": 0,
+      "thm1_cap": 30,
+      "unique_ranks": [
+        30
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.05527071459190702
+    },
+    "7-1": {
+      "schedule": [
+        [
+          7,
+          7
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 2,
+      "n_internal_reductions": 0,
+      "thm1_cap": 24,
+      "unique_ranks": [
+        24
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.3682609340978927
+    },
+    "1-1-6": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          6,
+          6
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 1,
+      "thm1_cap": 30,
+      "unique_ranks": [
+        30
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.030361803808051948
+    },
+    "1-2-5": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 0,
+      "thm1_cap": 36,
+      "unique_ranks": [
+        36
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.02958924338940026
+    },
+    "1-3-4": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 0,
+      "thm1_cap": 36,
+      "unique_ranks": [
+        36
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0496455664878791
+    },
+    "1-4-3": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 0,
+      "thm1_cap": 36,
+      "unique_ranks": [
+        36
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.04216307614486429
+    },
+    "1-5-2": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 0,
+      "thm1_cap": 36,
+      "unique_ranks": [
+        36
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.02197868709010173
+    },
+    "1-6-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 0,
+      "thm1_cap": 30,
+      "unique_ranks": [
+        30
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.08173339441750449
+    },
+    "2-1-5": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 1,
+      "thm1_cap": 36,
+      "unique_ranks": [
+        36
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.036794324271484505
+    },
+    "2-2-4": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 0,
+      "thm1_cap": 48,
+      "unique_ranks": [
+        48
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.002709816847367099
+    },
+    "2-3-3": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 0,
+      "thm1_cap": 48,
+      "unique_ranks": [
+        48
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0038639630657024016
+    },
+    "2-4-2": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 0,
+      "thm1_cap": 48,
+      "unique_ranks": [
+        48
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.004159017158614087
+    },
+    "2-5-1": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 0,
+      "thm1_cap": 42,
+      "unique_ranks": [
+        42
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.005044372492372128
+    },
+    "3-1-4": {
+      "schedule": [
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 1,
+      "thm1_cap": 36,
+      "unique_ranks": [
+        36
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.21218933041132804
+    },
+    "3-2-3": {
+      "schedule": [
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 0,
+      "thm1_cap": 48,
+      "unique_ranks": [
+        48
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.021993946620939946
+    },
+    "3-3-2": {
+      "schedule": [
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 0,
+      "thm1_cap": 48,
+      "unique_ranks": [
+        48
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.03472372851698937
+    },
+    "3-4-1": {
+      "schedule": [
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 0,
+      "thm1_cap": 42,
+      "unique_ranks": [
+        42
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.1406737658400444
+    },
+    "4-1-3": {
+      "schedule": [
+        [
+          4,
+          4
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 1,
+      "thm1_cap": 36,
+      "unique_ranks": [
+        36
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.1365897800855707
+    },
+    "4-2-2": {
+      "schedule": [
+        [
+          4,
+          4
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 0,
+      "thm1_cap": 48,
+      "unique_ranks": [
+        48
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.015064146373672978
+    },
+    "4-3-1": {
+      "schedule": [
+        [
+          4,
+          4
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 0,
+      "thm1_cap": 42,
+      "unique_ranks": [
+        42
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.159006326510655
+    },
+    "5-1-2": {
+      "schedule": [
+        [
+          5,
+          5
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 1,
+      "thm1_cap": 36,
+      "unique_ranks": [
+        36
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.1473423567479188
+    },
+    "5-2-1": {
+      "schedule": [
+        [
+          5,
+          5
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 0,
+      "thm1_cap": 42,
+      "unique_ranks": [
+        42
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.03279825725914538
+    },
+    "6-1-1": {
+      "schedule": [
+        [
+          6,
+          6
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 3,
+      "n_internal_reductions": 0,
+      "thm1_cap": 36,
+      "unique_ranks": [
+        36
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0023907685014027706
+    },
+    "1-1-1-5": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 42,
+      "unique_ranks": [
+        42
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0016398014655928826
+    },
+    "1-1-2-4": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 48,
+      "unique_ranks": [
+        48
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.02091306356902286
+    },
+    "1-1-3-3": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 48,
+      "unique_ranks": [
+        48
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.016176786415563336
+    },
+    "1-1-4-2": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 48,
+      "unique_ranks": [
+        48
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.01687292169559613
+    },
+    "1-1-5-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 42,
+      "unique_ranks": [
+        42
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.027572898081006988
+    },
+    "1-2-1-4": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 42,
+      "unique_ranks": [
+        42
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.02881091070298921
+    },
+    "1-2-2-3": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 0,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.018935844475856917
+    },
+    "1-2-3-2": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 0,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.015714621034903724
+    },
+    "1-2-4-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 0,
+      "thm1_cap": 48,
+      "unique_ranks": [
+        48
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.02615999992905417
+    },
+    "1-3-1-3": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 42,
+      "unique_ranks": [
+        42
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.05572385291028162
+    },
+    "1-3-2-2": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 0,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.007882832485729376
+    },
+    "1-3-3-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 0,
+      "thm1_cap": 48,
+      "unique_ranks": [
+        48
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0317305158343282
+    },
+    "1-4-1-2": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 42,
+      "unique_ranks": [
+        42
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.03256548068932323
+    },
+    "1-4-2-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 0,
+      "thm1_cap": 48,
+      "unique_ranks": [
+        48
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.016759608872908997
+    },
+    "1-5-1-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 0,
+      "thm1_cap": 42,
+      "unique_ranks": [
+        42
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0020370426582008534
+    },
+    "2-1-1-4": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 48,
+      "unique_ranks": [
+        48
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.004455531059609268
+    },
+    "2-1-2-3": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.01673263988406468
+    },
+    "2-1-3-2": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.012591113600240051
+    },
+    "2-1-4-1": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 48,
+      "unique_ranks": [
+        48
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.031126802239813418
+    },
+    "2-2-1-3": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.002644858843544522
+    },
+    "2-2-2-2": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 0,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0008599332286300271
+    },
+    "2-2-3-1": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 0,
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.002110701518247428
+    },
+    "2-3-1-2": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0032748750886706013
+    },
+    "2-3-2-1": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 0,
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0018277117010904195
+    },
+    "2-4-1-1": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 0,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0013293766296647027
+    },
+    "3-1-1-3": {
+      "schedule": [
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 48,
+      "unique_ranks": [
+        48
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.013314217090824606
+    },
+    "3-1-2-2": {
+      "schedule": [
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0363686681260202
+    },
+    "3-1-3-1": {
+      "schedule": [
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 48,
+      "unique_ranks": [
+        48
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.13416147079240223
+    },
+    "3-2-1-2": {
+      "schedule": [
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.01832969431760563
+    },
+    "3-2-2-1": {
+      "schedule": [
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 0,
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.011195166524660335
+    },
+    "3-3-1-1": {
+      "schedule": [
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 0,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0019498719492142599
+    },
+    "4-1-1-2": {
+      "schedule": [
+        [
+          4,
+          4
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 48,
+      "unique_ranks": [
+        48
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.005220698225887528
+    },
+    "4-1-2-1": {
+      "schedule": [
+        [
+          4,
+          4
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 1,
+      "thm1_cap": 48,
+      "unique_ranks": [
+        48
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.04739350795848968
+    },
+    "4-2-1-1": {
+      "schedule": [
+        [
+          4,
+          4
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 0,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0019281102056864317
+    },
+    "5-1-1-1": {
+      "schedule": [
+        [
+          5,
+          5
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 4,
+      "n_internal_reductions": 0,
+      "thm1_cap": 48,
+      "unique_ranks": [
+        48
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.000991022647873101
+    },
+    "1-1-1-1-4": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0006709820269646862
+    },
+    "1-1-1-2-3": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0011831417661621912
+    },
+    "1-1-1-3-2": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.001342931444943604
+    },
+    "1-1-1-4-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0014890210686696193
+    },
+    "1-1-2-1-3": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 2,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.013707316823132698
+    },
+    "1-1-2-2-2": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.006503336041753136
+    },
+    "1-1-2-3-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0170794125618675
+    },
+    "1-1-3-1-2": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 2,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.01626648456949884
+    },
+    "1-1-3-2-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.007067804048020903
+    },
+    "1-1-4-1-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0018061692715989272
+    },
+    "1-2-1-1-3": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0070274612397738185
+    },
+    "1-2-1-2-2": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.009302946826597372
+    },
+    "1-2-1-3-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.02516229217044345
+    },
+    "1-2-2-1-2": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.015035458989773254
+    },
+    "1-2-2-2-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 0,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.007364905853465371
+    },
+    "1-2-3-1-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 0,
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0017138112427255744
+    },
+    "1-3-1-1-2": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.004157574881290994
+    },
+    "1-3-1-2-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.03464024298081828
+    },
+    "1-3-2-1-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 0,
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0020195594264031365
+    },
+    "1-4-1-1-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 0,
+      "thm1_cap": 54,
+      "unique_ranks": [
+        54
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0011012356758249918
+    },
+    "2-1-1-1-3": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.002924922565922338
+    },
+    "2-1-1-2-2": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0033994931729686337
+    },
+    "2-1-1-3-1": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.00332478308041921
+    },
+    "2-1-2-1-2": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 2,
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.02052909757665241
+    },
+    "2-1-2-2-1": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.011983096888343932
+    },
+    "2-1-3-1-1": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0018527911470413165
+    },
+    "2-2-1-1-2": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.002028211291023912
+    },
+    "2-2-1-2-1": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.002148786772044699
+    },
+    "2-2-2-1-1": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 0,
+      "thm1_cap": 72,
+      "unique_ranks": [
+        72
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.000543290935326683
+    },
+    "2-3-1-1-1": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 0,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0008502747637665865
+    },
+    "3-1-1-1-2": {
+      "schedule": [
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0028714541303585615
+    },
+    "3-1-1-2-1": {
+      "schedule": [
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.009247743700942638
+    },
+    "3-1-2-1-1": {
+      "schedule": [
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 1,
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0018537585985316765
+    },
+    "3-2-1-1-1": {
+      "schedule": [
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 0,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0010136712276238831
+    },
+    "4-1-1-1-1": {
+      "schedule": [
+        [
+          4,
+          4
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 5,
+      "n_internal_reductions": 0,
+      "thm1_cap": 60,
+      "unique_ranks": [
+        60
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0009577543547720727
+    },
+    "1-1-1-1-1-3": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 1,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0005126442915541876
+    },
+    "1-1-1-1-2-2": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 1,
+      "thm1_cap": 72,
+      "unique_ranks": [
+        72
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0003864569632558601
+    },
+    "1-1-1-1-3-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 1,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0005804687208925483
+    },
+    "1-1-1-2-1-2": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 2,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.001285471901680451
+    },
+    "1-1-1-2-2-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 1,
+      "thm1_cap": 72,
+      "unique_ranks": [
+        72
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0007806604982851844
+    },
+    "1-1-1-3-1-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 1,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0011333173876172113
+    },
+    "1-1-2-1-1-2": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 2,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.002383950190425346
+    },
+    "1-1-2-1-2-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 2,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.011133584635156946
+    },
+    "1-1-2-2-1-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 1,
+      "thm1_cap": 72,
+      "unique_ranks": [
+        72
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0014971321340374341
+    },
+    "1-1-3-1-1-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 1,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0007773814276810919
+    },
+    "1-2-1-1-1-2": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 1,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.00220664781644627
+    },
+    "1-2-1-1-2-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 1,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.005703274876352716
+    },
+    "1-2-1-2-1-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 1,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.001632300328404951
+    },
+    "1-2-2-1-1-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 0,
+      "thm1_cap": 72,
+      "unique_ranks": [
+        72
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.00046422536090905435
+    },
+    "1-3-1-1-1-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 0,
+      "thm1_cap": 66,
+      "unique_ranks": [
+        66
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0010141454947811906
+    },
+    "2-1-1-1-1-2": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 1,
+      "thm1_cap": 72,
+      "unique_ranks": [
+        72
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0012137830658774046
+    },
+    "2-1-1-1-2-1": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 1,
+      "thm1_cap": 72,
+      "unique_ranks": [
+        72
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0024016072844585696
+    },
+    "2-1-1-2-1-1": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 1,
+      "thm1_cap": 72,
+      "unique_ranks": [
+        72
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0008700001079479779
+    },
+    "2-1-2-1-1-1": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 1,
+      "thm1_cap": 72,
+      "unique_ranks": [
+        72
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0007287678204108278
+    },
+    "2-2-1-1-1-1": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 0,
+      "thm1_cap": 78,
+      "unique_ranks": [
+        78
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0006794959073947487
+    },
+    "3-1-1-1-1-1": {
+      "schedule": [
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 6,
+      "n_internal_reductions": 0,
+      "thm1_cap": 72,
+      "unique_ranks": [
+        72
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0006120361689770548
+    },
+    "1-1-1-1-1-1-2": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "M": 7,
+      "n_internal_reductions": 1,
+      "thm1_cap": 78,
+      "unique_ranks": [
+        78
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0001575778008939997
+    },
+    "1-1-1-1-1-2-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 7,
+      "n_internal_reductions": 1,
+      "thm1_cap": 78,
+      "unique_ranks": [
+        78
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.00041654579865221797
+    },
+    "1-1-1-1-2-1-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 7,
+      "n_internal_reductions": 1,
+      "thm1_cap": 78,
+      "unique_ranks": [
+        78
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0003182241680229906
+    },
+    "1-1-1-2-1-1-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 7,
+      "n_internal_reductions": 1,
+      "thm1_cap": 78,
+      "unique_ranks": [
+        78
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.00026194347891423243
+    },
+    "1-1-2-1-1-1-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 7,
+      "n_internal_reductions": 1,
+      "thm1_cap": 78,
+      "unique_ranks": [
+        78
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0006388638165586227
+    },
+    "1-2-1-1-1-1-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 7,
+      "n_internal_reductions": 0,
+      "thm1_cap": 78,
+      "unique_ranks": [
+        78
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.0006345904336983245
+    },
+    "2-1-1-1-1-1-1": {
+      "schedule": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 7,
+      "n_internal_reductions": 0,
+      "thm1_cap": 84,
+      "unique_ranks": [
+        84
+      ],
+      "exact_match": true,
+      "min_nz_median": 0.00039395365511228956
+    },
+    "1-1-1-1-1-1-1-1": {
+      "schedule": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "M": 8,
+      "n_internal_reductions": 0,
+      "thm1_cap": 90,
+      "unique_ranks": [
+        90
+      ],
+      "exact_match": true,
+      "min_nz_median": 7.718394221975156e-05
+    }
+  },
+  "elapsed_sec": 1284.07
+}
