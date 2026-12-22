@@ -7,7 +7,7 @@ Fixes both statistical issues caught in review:
      then applied to the held-out schedule.
   2. Exact average-rank tie handling in Spearman rho (identical to scipy.stats.spearmanr).
 
-Compares three feature sets across all five panels:
+Compares three feature sets across the matched and historical panels:
   - Model A (Combinatorial): [M, u_1, u_M, max(u_m)]
   - Model B (Spectral+QFIM): [log10(E_hi_n6), log10(lambda_min+_eps1), log10(ENC_k90_eps1), log10(Thm1_rank)]
   - Model C (Combined A+B):  all 8 features (tests incremental explanatory power of QFIM/spectral over combinatorics)
@@ -240,7 +240,17 @@ def main():
 
     additional = [k for k in all65 if k not in ORIG9]
     without_uniform = [k for k in ORIG9 if k != "B1_1x8"]
+    # Only the original 65 schedules have all four diagnostic features.
+    rows = json.loads((ROOT / 'data/21_formal128/results.json').read_text())
+    ids = {'-'.join(map(str, v['parts'])): k for k,v in D13['e1_diag']['schedules'].items()}
+    matched = {task: {ids[r['schedule']]: r['mean'] for r in rows
+                      if r['task'] == task and r['schedule'] in ids}
+               for task in p1_tasks}
+    assert all(set(t) == set(all65) for t in matched.values())
     panels = {
+        "matched_bg": ({"burgers_pde": matched["burgers_pde"]}, all65),
+        "matched_mg": ({"mackey_glass": matched["mackey_glass"]}, all65),
+        "matched_pooled": (matched, all65),
         "panel_65x2_lr_tuned_130cells": (p1_tasks, all65),
         "panel_65x1_mg_only": ({"mackey_glass": p1_tasks["mackey_glass"]}, all65),
         "panel_65x1_bg_only": ({"burgers_pde": p1_tasks["burgers_pde"]}, all65),

@@ -1,4 +1,145 @@
 {
+  "matched_bg": {
+    "n_schedules": 65,
+    "n_tasks": 1,
+    "n_cells": 65,
+    "models": {
+      "A_combinatorial": {
+        "within_task_R2_in_sample": 0.7105,
+        "in_sample_spearman_rho": 0.8564,
+        "strict_loso_R2": 0.6652,
+        "strict_loso_spearman_rho": 0.826,
+        "std_coefficients": {
+          "M": 0.0181,
+          "u1": -0.0603,
+          "uM": 0.0128,
+          "max_u": -0.0028
+        }
+      },
+      "B_spectral_qfim": {
+        "within_task_R2_in_sample": 0.5987,
+        "in_sample_spearman_rho": 0.7282,
+        "strict_loso_R2": 0.5403,
+        "strict_loso_spearman_rho": 0.6927,
+        "std_coefficients": {
+          "log10_Ehi_n6": -0.007,
+          "log10_lmin_eps1": 0.0205,
+          "log10_k90_eps1": 0.0662,
+          "log10_thm1_rank": 0.0691
+        }
+      },
+      "C_combined_AB": {
+        "within_task_R2_in_sample": 0.7391,
+        "in_sample_spearman_rho": 0.8554,
+        "strict_loso_R2": 0.6536,
+        "strict_loso_spearman_rho": 0.808,
+        "std_coefficients": {
+          "M": 0.034,
+          "u1": -0.0914,
+          "uM": 0.0256,
+          "max_u": 0.0161,
+          "log10_Ehi_n6": 0.0083,
+          "log10_lmin_eps1": 0.0124,
+          "log10_k90_eps1": -0.0376,
+          "log10_thm1_rank": -0.0008
+        }
+      }
+    }
+  },
+  "matched_mg": {
+    "n_schedules": 65,
+    "n_tasks": 1,
+    "n_cells": 65,
+    "models": {
+      "A_combinatorial": {
+        "within_task_R2_in_sample": 0.0706,
+        "in_sample_spearman_rho": 0.1595,
+        "strict_loso_R2": -0.1021,
+        "strict_loso_spearman_rho": -0.0431,
+        "std_coefficients": {
+          "M": 0.0402,
+          "u1": 0.0236,
+          "uM": 0.0516,
+          "max_u": 0.0146
+        }
+      },
+      "B_spectral_qfim": {
+        "within_task_R2_in_sample": 0.0505,
+        "in_sample_spearman_rho": 0.1763,
+        "strict_loso_R2": -0.1504,
+        "strict_loso_spearman_rho": -0.1785,
+        "std_coefficients": {
+          "log10_Ehi_n6": -0.0387,
+          "log10_lmin_eps1": -0.05,
+          "log10_k90_eps1": -0.0015,
+          "log10_thm1_rank": -0.0766
+        }
+      },
+      "C_combined_AB": {
+        "within_task_R2_in_sample": 0.1587,
+        "in_sample_spearman_rho": 0.376,
+        "strict_loso_R2": -0.1869,
+        "strict_loso_spearman_rho": 0.0069,
+        "std_coefficients": {
+          "M": -0.0598,
+          "u1": 0.1123,
+          "uM": 0.0548,
+          "max_u": 0.0894,
+          "log10_Ehi_n6": -0.0655,
+          "log10_lmin_eps1": 0.0139,
+          "log10_k90_eps1": 0.1141,
+          "log10_thm1_rank": 0.1998
+        }
+      }
+    }
+  },
+  "matched_pooled": {
+    "n_schedules": 65,
+    "n_tasks": 2,
+    "n_cells": 130,
+    "models": {
+      "A_combinatorial": {
+        "within_task_R2_in_sample": 0.093,
+        "in_sample_spearman_rho": 0.3641,
+        "strict_loso_R2": 0.0136,
+        "strict_loso_spearman_rho": 0.2849,
+        "std_coefficients": {
+          "M": 0.0292,
+          "u1": -0.0184,
+          "uM": 0.0322,
+          "max_u": 0.0059
+        }
+      },
+      "B_spectral_qfim": {
+        "within_task_R2_in_sample": 0.0838,
+        "in_sample_spearman_rho": 0.3278,
+        "strict_loso_R2": 0.0026,
+        "strict_loso_spearman_rho": 0.2403,
+        "std_coefficients": {
+          "log10_Ehi_n6": -0.0229,
+          "log10_lmin_eps1": -0.0147,
+          "log10_k90_eps1": 0.0323,
+          "log10_thm1_rank": -0.0037
+        }
+      },
+      "C_combined_AB": {
+        "within_task_R2_in_sample": 0.1205,
+        "in_sample_spearman_rho": 0.3923,
+        "strict_loso_R2": -0.0316,
+        "strict_loso_spearman_rho": 0.2507,
+        "std_coefficients": {
+          "M": -0.0129,
+          "u1": 0.0104,
+          "uM": 0.0402,
+          "max_u": 0.0528,
+          "log10_Ehi_n6": -0.0286,
+          "log10_lmin_eps1": 0.0132,
+          "log10_k90_eps1": 0.0382,
+          "log10_thm1_rank": 0.0995
+        }
+      }
+    }
+  },
   "panel_65x2_lr_tuned_130cells": {
     "n_schedules": 65,
     "n_tasks": 2,

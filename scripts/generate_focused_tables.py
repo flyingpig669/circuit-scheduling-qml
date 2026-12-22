@@ -133,9 +133,37 @@ Schedule & $E_{\mathrm{hi}}[13,42]$ & Single-$x$ rank & Single-$x$ $\lambda_{\mi
 
 
 def build_table3() -> str:
-    s12 = D12["part1_interior_lr_sweep"]["tasks"]
+    from scipy.stats import wilcoxon
+
+    s12 = D12["part1_interior_lr_sweep"]["tasks"].copy()
+    rows128 = json.loads((ROOT / "data/21_formal128/results.json").read_text())
+    ids = {
+        "-".join(map(str, D13["e1_diag"]["schedules"][k]["parts"])): k for k, _ in ORIG9
+    }
+    for task in ("mackey_glass", "burgers_pde"):
+        matched = {
+            ids[r["schedule"]]: r
+            for r in rows128
+            if r["task"] == task and r["schedule"] in ids
+        }
+        assert len(matched) == 9
+        base = matched["B1_1x8"]["per_seed"]
+        s12[task] = {
+            "schedules": {k: {"test_500ep_10seeds": r} for k, r in matched.items()},
+            "contrasts_vs_1x8": {
+                k: {
+                    "p_raw": float(wilcoxon(r["per_seed"], base, method="exact").pvalue)
+                }
+                for k, r in matched.items()
+                if k != "B1_1x8"
+            },
+        }
     mlp = D12["part1_interior_lr_sweep"]["mlp_symmetric"]
     e4 = D13["e4_n8_check"]["training_n8"]
+
+    def scaled(st, task):
+        factor = 1e4 if task == "mackey_glass" else 1e3
+        return f"{st['mean'] * factor:.3f}\\pm {st['std'] * factor:.3f}"
 
     mins = {
         "f0": min(
@@ -188,13 +216,9 @@ def build_table3() -> str:
             dag = (
                 ("$^\\dagger$" if st["mean"] < m1x8 else "$^\\ddagger$") if sig else ""
             )
-            txt = (
-                fmt_pm_sci(st["mean"], st["std"])
-                if is_sci
-                else f"{st['mean']:.5f}\\pm {st['std']:.5f}"
-            )
+            txt = fmt_pm_sci(st["mean"], st["std"]) if is_sci else scaled(st, tk)
             if abs(st["mean"] - mins[mkey]) < 1e-12:
-                cells.append(f"\\textbf{{${txt}$}}{dag}")
+                cells.append(f"{{\\boldmath${txt}$}}{dag}")
             else:
                 cells.append(f"${txt}${dag}")
 
@@ -205,36 +229,38 @@ def build_table3() -> str:
                     key != "B1_1x8" and e4[tk]["contrasts_vs_1x8"][key]["p_holm"] < 0.05
                 )
                 dag = "$^\\dagger$" if sig else ""
-                txt = f"{st['mean']:.6f}\\pm {st['std']:.6f}"
+                txt = scaled(st, tk)
                 if abs(st["mean"] - mins[mkey]) < 1e-12:
-                    cells.append(f"\\textbf{{${txt}$}}{dag}")
+                    cells.append(f"{{\\boldmath${txt}$}}{dag}")
                 else:
                     cells.append(f"${txt}${dag}")
             else:
                 cells.append("---")
         rows.append(f"\\sched{{{lbl}}} & " + " & ".join(cells) + " \\\\")
 
-    # Classical MLP reference row (all from unified data/12_ symmetric-grid sweep!)
+    # Classical reference uses a separate validation budget.
     m_f0 = mlp["fourier_1d_a0"]
     m_f1 = mlp["fourier_1d_a1"]
     m_mg = mlp["mackey_glass"]
     m_bg = mlp["burgers_pde"]
     mlp_row = (
         f"MLP (ref.) & ${m_f0['mean']:.5f}\\pm {m_f0['std']:.5f}$ & ${m_f1['mean']:.5f}\\pm {m_f1['std']:.5f}$ & "
-        f"${m_mg['mean']:.5f}\\pm {m_mg['std']:.5f}$ & ${m_bg['mean']:.5f}\\pm {m_bg['std']:.5f}$ & --- & --- \\\\"
+        f"${scaled(m_mg, 'mackey_glass')}$ & ${scaled(m_bg, 'burgers_pde')}$ & --- & --- \\\\"
     )
 
     return (
         r"""\begin{table}[tbp]
 \centering
-\caption{Original experiments. Test MSE after 500 epochs with a separately tuned learning rate (mean $\pm$ standard deviation over ten seeds, $\varepsilon=0.25$). Bold marks the lowest quantum mean per column. Daggers indicate lower ($\dagger$) or higher ($\ddagger$) error than \sched{1x8} in paired tests after Holm correction ($p<0.05$).}
+\caption{Test MSE after 500 epochs (mean $\pm$ standard deviation over ten seeds, $\varepsilon=0.25$). The six-qubit quantum results for Mackey--Glass and Burgers use the common 13-rate protocol. Fourier, eight-qubit and MLP results use separate searches. Bold marks the lowest quantum mean shown per column. Daggers indicate lower ($\dagger$) or higher ($\ddagger$) error than \sched{1x8} in paired tests after Holm correction ($p<0.05$).}
 \label{tab:regression}
 \setlength{\tabcolsep}{3pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccc}
 \toprule
-Schedule & Fourier ($\alpha=0$) & Fourier ($\alpha=1$) & Mackey--Glass & Burgers PDE & Mackey--Glass & Burgers PDE \\
- & ($n=6$) & ($n=6$) & ($n=6$) & ($n=6$) & ($n=8$) & ($n=8$) \\
+& \multicolumn{2}{c}{Fourier ($n=6$)} & \multicolumn{2}{c}{Common protocol ($n=6$)} & \multicolumn{2}{c}{Width check ($n=8$)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Schedule & $\alpha=0$ & $\alpha=1$ & Mackey--Glass & Burgers & Mackey--Glass & Burgers \\
+ & & & ($\times 10^{-4}$) & ($\times 10^{-3}$) & ($\times 10^{-4}$) & ($\times 10^{-3}$) \\
 \midrule
 """
         + "\n".join(rows)
@@ -246,11 +272,11 @@ Schedule & Fourier ($\alpha=0$) & Fourier ($\alpha=1$) & Mackey--Glass & Burgers
 
 def build_table4() -> str:
     order = [
-        ("panel_65x1_bg_only", "Burgers PDE, 65 schedules (LR-tuned, 65)", True),
-        ("panel_65x1_mg_only", "Mackey--Glass, 65 schedules (LR-tuned, 65)", True),
+        ("matched_bg", "Burgers (65)", True),
+        ("matched_mg", "Mackey--Glass (65)", True),
         (
-            "panel_65x2_lr_tuned_130cells",
-            "Pooled MG+BG, 65 schedules (LR-tuned, 130)",
+            "matched_pooled",
+            "Both tasks (130)",
             True,
         ),
     ]
@@ -276,7 +302,7 @@ def build_table4() -> str:
 
     return r"""\begin{table}[tbp]
 \centering
-\caption{Original experiments. Predicting log test error for a held-out schedule. Model A uses stage sizes and count, B uses spectral and geometric measurements, and C combines both. Higher $R^2$ and Spearman $\rho$ indicate better predictions. Appendix~\ref{app:protocol} gives the fitting procedure.}
+\caption{Leave-one-schedule-out prediction of log test MSE under the common protocol. We use the 65 schedules with complete diagnostics and hold out both tasks together in the pooled analysis. Model A uses stage sizes and count, B uses spectral and geometric measurements, and C combines both. Higher $R^2$ and Spearman $\rho$ indicate better predictions. Appendix~\ref{app:protocol} gives the fitting procedure.}
 \label{tab:loso}
 \setlength{\tabcolsep}{3pt}
 \resizebox{\textwidth}{!}{%

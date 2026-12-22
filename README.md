@@ -47,7 +47,9 @@ Figures are written to `figures_focused/` and the five main-text LaTeX tables to
 | Gradient scaling and width controls | Scripts 05, 08b and 12 |
 | Noise and topology, Table 8 | Scripts 08c, 09 and 12 |
 
-Run archived-result checks in a clean checkout. The verifier checks source hashes, 16,640 validation losses in [selection.csv](data/21_formal128/selection.csv), 256 selected rates and 2,560 final test errors, then recomputes comparisons and Holm tests. Script 14 includes the 56-schedule sensitivity analysis and the original panels excluding uniform alternation.
+Run archived-result checks in a clean checkout. The verifier checks source hashes, 16,640 validation losses in [selection.csv](data/21_formal128/selection.csv), 256 selected rates and 2,560 final test errors, then recomputes comparisons and Holm tests. Figure 3b uses all 128 schedules and highlights the seven nondominated points. In Table 3, the six-qubit quantum results for Burgers and Mackey–Glass use the common protocol and the other columns retain their own experimental settings. Table 4 pairs the common-protocol errors with the 65 schedules that have complete pre-training diagnostics. The frozen prediction tests still use the original outcomes.
+
+Script 14 includes the 56-schedule sensitivity analysis and the original panels excluding uniform alternation.
 
 ## Interpretation of the original results
 
@@ -74,7 +76,7 @@ The archived rates suffice for formal training. To audit the validation search f
 
 - Mackey–Glass preprocessing used all 600 training targets before validation splitting. The forecast horizon overlaps the first test origins. The purged control removes boundary examples but retains the original transformations.
 - Fourier target amplitude was defined over the full synthetic grid. The MLP uses a separate validation budget. Fixed-rate controls describe only their specified settings.
-- Script 05 calls the exploratory ten-qubit Burgers experiment with its default initial rate of 0.025. The saved scores match the reported means, but the JSON does not record the rate. The draft's 0.03 for this experiment is unverified. The six-qubit budget controls in script 08d use 0.03.
+- Script 05 calls the exploratory ten-qubit Burgers experiment with its default initial rate of 0.025. The saved scores match the reported means, but the JSON does not record the rate. The revised text identifies the value as a script default. The six-qubit budget controls in script 08d use 0.03.
 - The earlier Cluster–Ising cross-validation was excluded because transformations were fitted before repartitioning. A separate five-seed depolarizing-noise control remains in Appendix F. Run 08c_part23 before 08c_targeted in a fresh working copy. Both write to the same results file under runs/. The 08c_fast_dm module supplies shared channels.
 
 ## Archive

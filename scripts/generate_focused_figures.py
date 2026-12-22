@@ -341,8 +341,6 @@ def make_fig2():
 # ==============================================================================
 def make_fig3():
     s12 = D12["part1_interior_lr_sweep"]["tasks"]
-    e1_tr = D13["e1_train"]["tasks"]
-    diag6 = D13["e1_diag"]["schedules"]
     e2 = D13["e2_epsilon_sweep"]
     e4 = D13["e4_n8_check"]["training_n8"]
 
@@ -369,36 +367,38 @@ def make_fig3():
                 fontsize=6.2, fontweight="bold", arrowprops=dict(arrowstyle="->", lw=0.7, color="#333333"))
     ax.legend(loc="upper left")
 
-    # Panel b: All 65 schedules on Burgers vs Mackey-Glass
+    # Panel b: two-objective minimization over the same 128 schedules.
     ax = axes[0, 1]
     panel_label(ax, "b")
-    names6 = list(diag6.keys())
-    def get_mse(tk, s):
-        if s in e1_tr[tk]["schedules"]:
-            return e1_tr[tk]["schedules"][s]["test_500ep_10seeds"]["mean"]
-        return s12[tk]["schedules"][s]["test_500ep_10seeds"]["mean"]
-
-    for M in [1, 2, 3, 4, 8]:
-        ss = [s for s in names6 if diag6[s]["M"] == M]
-        bx = [get_mse("burgers_pde", s) * 1e3 for s in ss]
-        my = [get_mse("mackey_glass", s) * 1e4 for s in ss]
-        ax.scatter(bx, my, s=24 if M != 8 else 46, marker="o" if M != 8 else "D",
-                   color=M_COL[M], alpha=0.85, edgecolors="white", lw=0.4, label=f"$M={M}$")
-    lbls_b = [
-        ("B1_1x8", "1x8", (-20, 6)), ("B0_8_8", "8u8b", (5, -4)), ("B3_4x2", "4-4", (5, 3)),
-        ("R2_5_2_1", "5-2-1", (28, -14)), ("R1_4_3_1", "4-3-1", (24, -4)),
-        ("C_4_1_3", "4-1-3", (-26, -7)), ("C_1_7", "1-7", (5, -7)), ("C_2_6", "2-6", (5, -4)),
-    ]
-    for sk, txt, (dx, dy) in lbls_b:
-        arr = dict(arrowstyle="-", lw=0.5, color="#444444") if abs(dx) > 22 else None
-        bb = dict(boxstyle="round,pad=0.08", fc="white", ec="none", alpha=0.82) if sk == "R1_4_3_1" else None
-        ax.annotate(txt, (get_mse("burgers_pde", sk) * 1e3, get_mse("mackey_glass", sk) * 1e4),
-                    xytext=(dx, dy), textcoords="offset points", fontsize=6.0, fontweight="bold", arrowprops=arr, bbox=bb)
-    ax.set_ylim(0.30, 3.60)
-    ax.set_xlabel(r"Burgers PDE test MSE ($\times 10^{-3}$)")
+    rows = json.loads((DATA / "21_formal128/results.json").read_text())
+    bg, mg = [{r["schedule"]: r["mean"] for r in rows if r["task"] == t}
+              for t in ("burgers_pde", "mackey_glass")]
+    assert len(bg) == 128 and bg.keys() == mg.keys()
+    points = {k: (bg[k]*1e3, mg[k]*1e4) for k in bg}
+    front = sorted([k for k, (x, y) in points.items()
+                    if not any(a <= x and b <= y and (a < x or b < y)
+                               for a, b in points.values())], key=bg.get)
+    uniform = "1-1-1-1-1-1-1-1"
+    others = [k for k in points if k not in front and k != uniform]
+    ax.scatter(*zip(*(points[k] for k in others)), s=13, color="#8194ac",
+               alpha=.68, linewidths=.25, edgecolors="white", label="Other schedules")
+    xf, yf = zip(*(points[k] for k in front))
+    ax.step(xf, yf, where="post", color="#157c78", lw=.85, zorder=2)
+    ax.scatter(xf, yf, color="#157c78", s=22, lw=.5, edgecolors="white",
+               label="Pareto front", zorder=3)
+    ax.scatter(*points[uniform], marker="D", color="#c65c11", s=30,
+               edgecolors="white", lw=.6, label="Uniform (1x8)", zorder=4)
+    for k, txt, offset in [("8","8u8b",(5,-1)), ("7-1","7-1",(5,-2)),
+                            ("4-4","4-4",(-32,-4)), ("1-3-1-1-2","1-3-1-1-2",(-22,-11))]:
+        ax.annotate(txt, points[k], xytext=offset, textcoords="offset points",
+                    fontsize=6.1, color="#105951", fontweight="bold",
+                    arrowprops=dict(arrowstyle="-", lw=.5, color="#105951") if k=="4-4" else None)
+    ax.set(xlim=(.56,1.82), ylim=(.22,3.38))
+    ax.set_xticks([.6,.8,1,1.2,1.4,1.6,1.8])
+    ax.set_xlabel(r"Burgers test MSE ($\times 10^{-3}$)")
     ax.set_ylabel(r"Mackey–Glass test MSE ($\times 10^{-4}$)")
-    ax.set_title("65-schedule Pareto front (MG vs. Burgers)", pad=7, fontsize=7.6)
-    ax.legend(loc="upper right", ncol=2, columnspacing=0.5, handletextpad=0.3)
+    ax.set_title("128 schedules under the common protocol", pad=7, fontsize=7.6)
+    ax.legend(loc="upper right", handletextpad=.25, borderaxespad=.2)
 
     # Panel c: E2 Continuous epsilon sweep (paired geo-mean ratio 1x8 / 5-2-1 with 95% CI)
     ax = axes[1, 0]
