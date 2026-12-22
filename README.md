@@ -54,3 +54,15 @@ The archived rates suffice for formal training. To audit the validation search f
 ## Archive
 
 Earlier exploratory benchmarks and legacy figures are available at [v2.1.0](https://github.com/flyingpig669/circuit-scheduling-qml/tree/v2.1.0). The [Zenodo concept record](https://doi.org/10.5281/zenodo.25080203) covers archived releases. See [LICENSE](LICENSE).
+
+## Matched retraining results
+
+Across the original 65 schedules, 57 of 64 grouped circuits achieved lower mean test MSE than uniform alternation on Burgers and 36 of 64 did so on Mackey–Glass. The corresponding original counts were 64 and 47. The single-stage circuit ranked first on Burgers and last on Mackey–Glass across all 128 schedules. These counts compare means. They do not indicate significance for each comparison.
+
+| Panel | Burgers, lower error than uniform | Mackey–Glass, lower error than uniform | Larger opening stage wins, Burgers / Mackey–Glass | Cross-task Spearman |
+|---|---:|---:|---:|---:|
+| Paper, 65 | 64/64 | 47/64 | 24/25 and 15/25 | 0.114 |
+| Matched, 65 | 57/64 | 36/64 | 24/25 and 12/25 | 0.057 |
+| Matched, 128 | 102/127 | 63/127 | 36/42 and 24/42 | 0.164 |
+
+Reversal pairs have unequal first and last stages and are counted once. The [paired comparison](data/21_formal128/comparison65.csv) includes Holm-adjusted two-sided signed-rank tests only for the original nine schedules against uniform alternation, separately by task. [Summary statistics](data/21_formal128/summary.json) include leave-one-schedule-out regressions on the common 65. The [full ranking](data/21_formal128/ranking128.csv) is descriptive. Test data are shared with the original study. Validation splits, candidate grids and training seeds differ across protocols, so changes cannot be attributed to any one factor.
