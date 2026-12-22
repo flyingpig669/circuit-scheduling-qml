@@ -273,6 +273,7 @@ def build_table4() -> str:
 
 def main():
     header = "% AUTO-GENERATED directly from data/12_, data/13_, data/14_ JSON files by scripts/generate_focused_tables.py\n\n"
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(header + "\n\n".join([build_table1(), build_table2(), build_table3(), build_table4()]) + "\n")
     print(f"Wrote verified {OUT}")
 

@@ -5,3 +5,10 @@ __pycache__/
 *.log
 *.pid
 .ipynb_checkpoints/
+
+/runs/
+/figures_focused/
+/submission_arxiv/
+/data/21_formal128/runs/
+/data/19_global_lr_history/
+*.lock

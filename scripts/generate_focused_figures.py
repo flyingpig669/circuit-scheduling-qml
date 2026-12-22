@@ -23,6 +23,7 @@ DATA = ROOT / "data"
 OUT_DIR = ROOT / "figures_focused"
 SUB_DIR = ROOT / "submission_arxiv"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
+SUB_DIR.mkdir(parents=True, exist_ok=True)
 
 D12 = json.loads((DATA / "12_structural_revision_experiments.json").read_text())
 D13 = json.loads((DATA / "13_predictive_mechanism_tests.json").read_text())
