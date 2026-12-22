@@ -324,7 +324,7 @@ def make_fig2():
         xb, yb = diag6[b]["multi_enc"]["eps_1.00"]["reff_mean"], diag6[b]["multi_enc"]["eps_1.00"]["k90_mean"]
         ax.annotate("", xy=(xb, yb), xytext=(xa, ya),
                     arrowprops=dict(arrowstyle="->", ls="--", lw=0.8, color="#222222"))
-    for s, (dx, dy) in [("R2_5_2_1", (-20, -12)), ("R1_4_3_1", (2, -15)), ("P2_1_2_5", (7, 5)), ("B1_1x8", (-18, 5)), ("B0_8_8", (5, -2))]:
+    for s, (dx, dy) in [("R2_5_2_1", (-20, -12)), ("R1_4_3_1", (2, -15)), ("P2_1_2_5", (7, 5)), ("P1_1_3_4", (5, 4)), ("B1_1x8", (-18, 5)), ("B0_8_8", (5, -2))]:
         ax.annotate(SHORT[s], (diag6[s]["multi_enc"]["eps_1.00"]["reff_mean"], diag6[s]["multi_enc"]["eps_1.00"]["k90_mean"]),
                     xytext=(dx, dy), textcoords="offset points", fontsize=6.2, fontweight="bold")
     ax.set_ylim(3.5, 10.3)

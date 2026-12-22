@@ -77,8 +77,10 @@ The archived rates suffice for formal training. To audit the validation search f
 - Mackey–Glass preprocessing used all 600 training targets before validation splitting. The forecast horizon overlaps the first test origins. The purged control removes boundary examples but retains the original transformations.
 - Fourier target amplitude was defined over the full synthetic grid. The MLP uses a separate validation budget. Fixed-rate controls describe only their specified settings.
 - Script 05 calls the exploratory ten-qubit Burgers experiment with its default initial rate of 0.025. The saved scores match the reported means, but the JSON does not record the rate. The revised text identifies the value as a script default. The six-qubit budget controls in script 08d use 0.03.
-- The earlier Cluster–Ising cross-validation was excluded because transformations were fitted before repartitioning. A separate five-seed depolarizing-noise control remains in Appendix F. Run 08c_part23 before 08c_targeted in a fresh working copy. Both write to the same results file under runs/. The 08c_fast_dm module supplies shared channels.
+- The earlier Cluster–Ising cross-validation was excluded because transformations were fitted before repartitioning. The archived five-seed Cluster–Ising depolarizing-noise control also falls outside the two-task comparison and is omitted from the manuscript. Run 08c_part23 before 08c_targeted in a fresh working copy. Both write to the same results file under runs/. The 08c_fast_dm module supplies shared channels.
 
 ## Archive
 
-The [original release](https://github.com/flyingpig669/circuit-scheduling-qml/tree/v2.1.0) preserves historical experiments. The [Zenodo concept record](https://doi.org/10.5281/zenodo.25080203) covers archived releases. The subsequent matched panel is separate from v2.1.0. See [LICENSE](LICENSE).
+[Version v3.0.0](https://github.com/flyingpig669/circuit-scheduling-qml/tree/v3.0.0) includes the original experiments and the common-protocol results for all 128 schedules on both tasks. See [data/21_formal128](data/21_formal128) for validation scores, selected learning rates, per-seed test errors and rankings. Run [scripts/verify_results.py](scripts/verify_results.py) to check the archived comparisons without training. The earlier [v2.1.0 snapshot](https://github.com/flyingpig669/circuit-scheduling-qml/tree/v2.1.0) predates the full comparison.
+
+[Zenodo version history](https://doi.org/10.5281/zenodo.25080203) · [License](LICENSE)
