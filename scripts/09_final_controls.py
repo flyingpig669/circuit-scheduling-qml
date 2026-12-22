@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Targeted Final Revision Controls (09_final_controls.py) on cuda-dev (RTX 6000 Ada):
-  - Part 9A: float64 single-input QFIM at true tol=1e-10 (and tol=1e-6 comparison) for ALL9.
-  - Part 9B: Uncapped LR sweep ({0.005..0.15} reg, {0.005..0.12} DQC w/ exact Table 3 loss) for ALL8 (incl. P1_1_3_4),
-             coupled R1_4_3_1 / P1_1_3_4 in decoupled block (seed_base=9000), and matched-param classical MLP baselines.
-  - Part 9C: n=10 seeds true discrete 64-outcome bitstring PSR (S=25, 100) + n=10 seeds exact 64x64 DM composite noise
-             for ALL8 (incl. P1_1_3_4), with paired Wilcoxon p-values and affine (alpha, beta) stats.
-"""
+"""Topology rank controls and composite noise on Mackey-Glass."""
 import json
 import sys
 import time
@@ -22,8 +16,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from dru_pqc.schedules import SCHEDULES_8_8
 from dru_pqc.circuit import StandardDRUPQC, _rx, _ry, _rz
 from dru_pqc.tasks import (
-    make_fourier_1d, make_mackey_glass, make_burgers_pde,
-    make_cluster_ising, make_breast_cancer_8d, make_hypersphere_8d,
+    make_mackey_glass,
 )
 
 ALL9 = ["B0_8_8", "B3_4x2", "B2_2x4", "B1_1x8", "P1_1_3_4", "P2_1_2_5", "M1_2_5_1", "R1_4_3_1", "R2_5_2_1"]
@@ -147,345 +140,10 @@ def run_part_9a():
 
 
 # ==============================================================================
-# PART 9B: Uncapped LR Sweep (ALL8) + Unified DQC Loss + Coupled {4,3,1} + Classical MLP
+# Composite noise control
 # ==============================================================================
-def train_reg_vmap(model, x_tr, y_tr, x_ev, y_ev, epochs=200, batch_size=64, lr=0.03, n_seeds=5, seed_base=7000):
-    x_tr, y_tr = jnp.asarray(x_tr), jnp.asarray(y_tr)
-    x_ev, y_ev = jnp.asarray(x_ev), jnp.asarray(y_ev)
-    n_tr = len(y_tr)
-    bsz = min(batch_size, n_tr)
-    n_batches = max(1, n_tr // bsz)
-    n_use = n_batches * bsz
-    total_steps = max(2, epochs * n_batches)
-    lr_sched = optax.cosine_decay_schedule(lr, total_steps, alpha=0.05)
-    optim = optax.chain(optax.clip_by_global_norm(2.0), optax.adam(lr_sched))
-
-    def train_one(seed_key):
-        ik, lk = jax.random.split(seed_key)
-        p0 = model.init_params(ik, init_scale=0.25)
-        ost0 = optim.init(p0)
-        def ep_fn(carry, ek):
-            p, ost = carry
-            perm = jax.random.permutation(ek, n_tr)[:n_use].reshape(n_batches, bsz)
-            def b_fn(bc, b_idx):
-                pp, oo = bc
-                xb, yb = x_tr[b_idx], y_tr[b_idx]
-                _, g = jax.value_and_grad(lambda pin: jnp.mean((model.readout(pin, xb, mode="z_mean") - yb) ** 2))(pp)
-                upd, oo = optim.update(g, oo, pp)
-                return (optax.apply_updates(pp, upd), oo), None
-            (p, ost), _ = jax.lax.scan(b_fn, (p, ost), perm)
-            return (p, ost), None
-        (fp, _), _ = jax.lax.scan(ep_fn, (p0, ost0), jax.random.split(lk, epochs))
-        ev_mse = jnp.mean((model.readout(fp, x_ev, mode="z_mean") - y_ev) ** 2)
-        return ev_mse, fp
-
-    keys = jax.random.split(jax.random.PRNGKey(seed_base), n_seeds)
-    ev_mses, fps = jax.device_get(jax.jit(jax.vmap(train_one))(keys))
-    return ev_mses, fps
-
-
-def eval_reg_params(model, fps, x_te, y_te):
-    x_te, y_te = jnp.asarray(x_te), jnp.asarray(y_te)
-    return np.asarray(jax.device_get(jax.jit(jax.vmap(lambda p: jnp.mean((model.readout(p, x_te, mode="z_mean") - y_te) ** 2)))(fps)))
-
-
-def run_classical_mlp_baselines():
-    print("\n=== PART 9B-4: Matched-Parameter Classical Tanh MLP Baselines (10 seeds) ===", flush=True)
-    # 6->16->8->1: (6*16+16) + (16*8+8) + (8*1+1) = 112 + 136 + 9 = 257 params (vs 240 PQC)
-    # 8->16->10->1: (8*16+16) + (16*10+10) + (10*1+1) = 144 + 170 + 11 = 325 params (vs 320 PQC)
-    tasks = [
-        make_fourier_1d(alpha=0.0),
-        make_mackey_glass(),
-        make_burgers_pde(),
-        make_cluster_ising(),
-        make_breast_cancer_8d(),
-        make_hypersphere_8d(),
-    ]
-    out = {}
-    for task in tasks:
-        tname = task["name"]
-        is_bin = (task["task_type"] == "binary")
-        d_in = task["x_train"].shape[1]
-        h1, h2 = (16, 8) if d_in <= 6 else (16, 10)
-        n_params = (d_in * h1 + h1) + (h1 * h2 + h2) + (h2 * 1 + 1)
-
-        x_tr, y_tr = jnp.asarray(task["x_train"]), jnp.asarray(task["y_train"])
-        x_te, y_te = jnp.asarray(task["x_test"]), jnp.asarray(task["y_test"])
-        n_tr = len(y_tr)
-        bsz = min(64, n_tr)
-        n_batches = max(1, n_tr // bsz)
-        n_use = n_batches * bsz
-        total_steps = 200 * n_batches
-        lr_sched = optax.cosine_decay_schedule(0.03, total_steps, alpha=0.05)
-        optim = optax.chain(optax.clip_by_global_norm(2.0), optax.adam(lr_sched))
-
-        def mlp_fwd(p, x):
-            z = jnp.tanh(x @ p["W1"] + p["b1"])
-            z = jnp.tanh(z @ p["W2"] + p["b2"])
-            return (z @ p["W3"] + p["b3"]).squeeze(-1)
-
-        def train_one(k):
-            k1, k2, k3, lk = jax.random.split(k, 4)
-            p0 = {
-                "W1": jax.random.normal(k1, (d_in, h1)) * jnp.sqrt(2.0 / (d_in + h1)),
-                "b1": jnp.zeros((h1,)),
-                "W2": jax.random.normal(k2, (h1, h2)) * jnp.sqrt(2.0 / (h1 + h2)),
-                "b2": jnp.zeros((h2,)),
-                "W3": jax.random.normal(k3, (h2, 1)) * jnp.sqrt(2.0 / (h2 + 1)),
-                "b3": jnp.zeros((1,)),
-            }
-            ost0 = optim.init(p0)
-            def ep_fn(carry, ek):
-                pp, oo = carry
-                perm = jax.random.permutation(ek, n_tr)[:n_use].reshape(n_batches, bsz)
-                def b_fn(bc, idx):
-                    p2, o2 = bc
-                    xb, yb = x_tr[idx], y_tr[idx]
-                    def lfn(pin):
-                        out_v = mlp_fwd(pin, xb)
-                        if is_bin:
-                            return jnp.mean(optax.sigmoid_binary_cross_entropy(out_v, 0.5 * (yb + 1.0)))
-                        return jnp.mean((out_v - yb) ** 2)
-                    _, g = jax.value_and_grad(lfn)(p2)
-                    upd, o2 = optim.update(g, o2, p2)
-                    return (optax.apply_updates(p2, upd), o2), None
-                (pp, oo), _ = jax.lax.scan(b_fn, (pp, oo), perm)
-                return (pp, oo), None
-            (fp, _), _ = jax.lax.scan(ep_fn, (p0, ost0), jax.random.split(lk, 200))
-            pred = mlp_fwd(fp, x_te)
-            if is_bin:
-                return jnp.mean(((pred > 0.0).astype(jnp.float32) * 2.0 - 1.0 == y_te).astype(jnp.float32)) * 100.0
-            return jnp.mean((pred - y_te) ** 2)
-
-        vals = jax.device_get(jax.jit(jax.vmap(train_one))(jax.random.split(jax.random.PRNGKey(4200), 10)))
-        r = summarize_arr(vals)
-        r["n_params"] = n_params
-        out[tname] = r
-        print(f"  MLP ({n_params}P) {tname:18s}: {r['mean']:.5f} +/- {r['std']:.5f}", flush=True)
-    return out
-
-
-def run_part_9b():
-    jax.config.update("jax_default_matmul_precision", "highest")
-    print("\n=== PART 9B: Uncapped LR Sweep (ALL8) + Exact DQC Loss + Coupled {4,3,1} + MLP ===", flush=True)
-    out = {"reg_lr_sweep": {}, "dqc_lr_sweep_exact_loss": {}, "coupled_431_134_seed9000": {}, "classical_mlp": {}}
-
-    # 1. Regression uncapped LR sweep
-    lrs = [0.005, 0.015, 0.03, 0.06, 0.10, 0.15]
-    for task in [make_fourier_1d(alpha=0.0), make_burgers_pde(), make_mackey_glass()]:
-        tname = task["name"]
-        x_tr_all, y_tr_all = task["x_train"], task["y_train"]
-        x_te, y_te = task["x_test"], task["y_test"]
-        n_all = len(y_tr_all)
-        n_val = max(16, int(0.2 * n_all))
-        if tname == "mackey_glass":
-            x_tr, y_tr = x_tr_all[:-n_val], y_tr_all[:-n_val]
-            x_va, y_va = x_tr_all[-n_val:], y_tr_all[-n_val:]
-        else:
-            val_mask = (np.arange(n_all) % 5 == 0)
-            x_tr, y_tr = x_tr_all[~val_mask], y_tr_all[~val_mask]
-            x_va, y_va = x_tr_all[val_mask], y_tr_all[val_mask]
-
-        out["reg_lr_sweep"][tname] = {}
-        print(f"  Uncapped LR {tname}:", flush=True)
-        for sname in ALL8:
-            model = StandardDRUPQC(n_qubits=6, schedule=SCHEDULES_8_8[sname], entangler="brickwall_cz")
-            lr_res = {}
-            best_lr, best_val, best_te_arr = None, 1e9, None
-            for lr in lrs:
-                va_mses, fps = train_reg_vmap(model, x_tr, y_tr, x_va, y_va, epochs=200, lr=lr, n_seeds=5, seed_base=7100)
-                te_mses = eval_reg_params(model, fps, x_te, y_te)
-                lr_res[f"lr_{lr}"] = {"val": summarize_arr(va_mses), "test": summarize_arr(te_mses)}
-                if float(np.mean(va_mses)) < best_val:
-                    best_val = float(np.mean(va_mses))
-                    best_lr = lr
-                    best_te_arr = te_mses
-            te500_best, _ = train_reg_vmap(model, x_tr_all, y_tr_all, x_te, y_te, epochs=500, lr=best_lr, n_seeds=5, seed_base=7200)
-            out["reg_lr_sweep"][tname][sname] = {
-                "lr_sweep": lr_res,
-                "val_selected_lr": best_lr,
-                "val_selected_test_200ep": summarize_arr(best_te_arr),
-                "ext500_best_lr_test": summarize_arr(te500_best),
-            }
-            print(f"    {sname:9s}: best_lr={best_lr:<5} 200ep={np.mean(best_te_arr):.5f} 500ep={np.mean(te500_best):.5f}", flush=True)
-
-    # 2. DQC Riccati uncapped LR sweep with EXACT Table 3 loss
-    def u_exact(x):
-        return 0.45 * jnp.sin(2.0 * jnp.pi * x) + 0.25 * jnp.cos(6.0 * jnp.pi * x) - 0.15 * jnp.sin(10.0 * jnp.pi * x)
-    def du_exact(x):
-        return (0.45 * 2.0 * jnp.pi * jnp.cos(2.0 * jnp.pi * x)
-                - 0.25 * 6.0 * jnp.pi * jnp.sin(6.0 * jnp.pi * x)
-                - 0.15 * 10.0 * jnp.pi * jnp.cos(10.0 * jnp.pi * x))
-    x_col = jnp.linspace(0.0, 1.0, 64, endpoint=False)
-    f_col = du_exact(x_col) + 2.0 * (u_exact(x_col) ** 2)
-    u0_bc = float(u_exact(0.0))
-    x_te = jnp.linspace(0.0, 1.0, 256, endpoint=False)
-    y_te = u_exact(x_te)
-
-    print("  Uncapped DQC Riccati (EXACT Table 3 loss):", flush=True)
-    for sname in ALL8:
-        model = StandardDRUPQC(n_qubits=6, schedule=SCHEDULES_8_8[sname], entangler="brickwall_cz")
-        def run_dqc(lr_val, steps):
-            lr_sched = optax.cosine_decay_schedule(lr_val, steps, alpha=0.05)
-            optim = optax.chain(optax.clip_by_global_norm(2.0), optax.adam(lr_sched))
-            def u_scalar(p, x_s):
-                return model.readout(p, jnp.array([[2.0 * jnp.pi * x_s]]), mode="z_mean")[0]
-            du_dx_fn = jax.grad(u_scalar, argnums=1)
-            def loss_fn(p):
-                u_c = jax.vmap(lambda xx: u_scalar(p, xx))(x_col)
-                du_c = jax.vmap(lambda xx: du_dx_fn(p, xx))(x_col)
-                res = (du_c + 2.0 * (u_c ** 2) - f_col) / (2.0 * jnp.pi)
-                bc = u_scalar(p, 0.0) - u0_bc
-                return jnp.mean(res ** 2) + 5.0 * (bc ** 2)
-            def train_one(k):
-                p0 = model.init_params(k, init_scale=0.25)
-                ost0 = optim.init(p0)
-                def step(c, _):
-                    pp, oo = c
-                    l, g = jax.value_and_grad(loss_fn)(pp)
-                    u, oo = optim.update(g, oo, pp)
-                    return (optax.apply_updates(pp, u), oo), l
-                (fp, _), ls = jax.lax.scan(step, (p0, ost0), None, length=steps)
-                pred = model.readout(fp, 2.0 * jnp.pi * x_te[:, None], mode="z_mean")
-                return jnp.mean((pred - y_te) ** 2), ls[-1]
-            return jax.device_get(jax.jit(jax.vmap(train_one))(jax.random.split(jax.random.PRNGKey(7300), 5)))
-
-        lr_dqc = {}
-        best_lr, best_res, best_arr = None, 1e9, None
-        for lr in [0.005, 0.01, 0.02, 0.04, 0.08, 0.12]:
-            mses, rls = run_dqc(lr, 400)
-            lr_dqc[f"lr_{lr}"] = {"test_mse": summarize_arr(mses), "phys_res": summarize_arr(rls)}
-            if float(np.mean(rls)) < best_res:
-                best_res = float(np.mean(rls))
-                best_lr = lr
-                best_arr = mses
-        mses_1000, _ = run_dqc(best_lr, 1000)
-        out["dqc_lr_sweep_exact_loss"][sname] = {
-            "lr_sweep": lr_dqc,
-            "res_selected_lr": best_lr,
-            "res_selected_test_400steps": summarize_arr(best_arr),
-            "ext1000_best_lr_test": summarize_arr(mses_1000),
-        }
-        print(f"    DQC {sname:9s}: best_lr={best_lr:<5} 400st={np.mean(best_arr):.5f} 1000st={np.mean(mses_1000):.6f}", flush=True)
-
-    # 3. Coupled R1_4_3_1 and P1_1_3_4 on seed_base=9000 (10 seeds)
-    for task in [make_mackey_glass(), make_burgers_pde()]:
-        tname = task["name"]
-        out["coupled_431_134_seed9000"][tname] = {}
-        for sname in ["R1_4_3_1", "P1_1_3_4"]:
-            model = StandardDRUPQC(n_qubits=6, schedule=SCHEDULES_8_8[sname], entangler="brickwall_cz")
-            mses, _ = train_reg_vmap(model, task["x_train"], task["y_train"], task["x_test"], task["y_test"],
-                                     epochs=200, lr=0.03, n_seeds=10, seed_base=9000)
-            out["coupled_431_134_seed9000"][tname][sname] = summarize_arr(mses)
-            print(f"  Coupled9000 {tname:12s} {sname:9s}: {np.mean(mses):.5f} +/- {np.std(mses):.5f}", flush=True)
-
-    # 4. Classical MLP baselines
-    out["classical_mlp"] = run_classical_mlp_baselines()
-    return out
-
-
-# ==============================================================================
-# PART 9C: n=10 Seeds True Discrete Bitstring PSR & Exact 64x64 DM Composite Noise (ALL8)
-# ==============================================================================
-def run_part_9c_psr():
-    print("\n=== PART 9C-1: n=10 Seeds True Discrete 64-Outcome PSR (ALL8, S=25, 100) ===", flush=True)
-    n_qubits = 6
-    dim = 1 << n_qubits
-    idx = jnp.arange(dim, dtype=jnp.int32)
-    z_mean_per_bitstring = jnp.mean(
-        jnp.stack([jnp.where(((idx >> (n_qubits - 1 - q)) & 1) == 0, 1.0, -1.0) for q in range(n_qubits)], axis=0),
-        axis=0,
-    ).astype(jnp.float32)
-
-    def sample_zmean_from_probs(key, probs, shots: int):
-        logp = jnp.log(jnp.maximum(probs, 1e-12))
-        bits = jax.random.categorical(key, logp[None, :, :], axis=-1, shape=(shots, probs.shape[0]))
-        return jnp.mean(z_mean_per_bitstring[bits], axis=0)
-
-    out = {"results": {}, "paired_wilcoxon_S25": {}}
-    for task in [make_mackey_glass(), make_burgers_pde()]:
-        tname = task["name"]
-        out["results"][tname] = {}
-        x_tr, y_tr = jnp.asarray(task["x_train"]), jnp.asarray(task["y_train"])
-        x_te, y_te = jnp.asarray(task["x_test"]), jnp.asarray(task["y_test"])
-        n_tr = len(y_tr)
-        bsz = 64
-        n_batches = max(1, n_tr // bsz)
-        n_use = n_batches * bsz
-        epochs = 200
-        total_steps = epochs * n_batches
-
-        for sname in ALL8:
-            t_s = time.time()
-            model = StandardDRUPQC(n_qubits=n_qubits, schedule=SCHEDULES_8_8[sname], entangler="brickwall_cz")
-            lr_sched = optax.cosine_decay_schedule(0.03, total_steps, alpha=0.05)
-            optim = optax.chain(optax.clip_by_global_norm(2.0), optax.adam(lr_sched))
-            n_enc, n_tot = 96, 240
-            eye_shift = jnp.eye(n_tot, dtype=jnp.float32) * (0.5 * jnp.pi)
-
-            def probs_fn(flat, xb):
-                p = {"enc_angles": flat[:n_enc].reshape(8, n_qubits, 2),
-                     "var_angles": flat[n_enc:].reshape(8, n_qubits, 3)}
-                return jnp.abs(model.statevector_batch(p, xb)) ** 2
-
-            out["results"][tname][sname] = {}
-            for shots in [25, 100]:
-                def train_one(seed_key):
-                    ik, lk = jax.random.split(seed_key)
-                    p0 = model.init_params(ik, init_scale=0.25)
-                    flat0 = jnp.concatenate([p0["enc_angles"].reshape(-1), p0["var_angles"].reshape(-1)])
-                    ost0 = optim.init(flat0)
-                    def ep_fn(carry, ek):
-                        fl, ost = carry
-                        pk, nk = jax.random.split(ek)
-                        perm = jax.random.permutation(pk, n_tr)[:n_use].reshape(n_batches, bsz)
-                        bks = jax.random.split(nk, n_batches)
-                        def batch_fn(bc, item):
-                            f_cur, o_cur = bc
-                            b_idx, bk = item
-                            xb, yb = x_tr[b_idx], y_tr[b_idx]
-                            kf, kp, _ = jax.random.split(bk, 3)
-                            pr0 = probs_fn(f_cur, xb)
-                            y_hat_s = sample_zmean_from_probs(kf, pr0, shots)
-                            resid = y_hat_s - yb
-                            idx_chunks = jnp.arange(n_tot).reshape(12, 20)
-                            k_chunks = jax.random.split(kp, 12)
-                            def chunk_psr(_, ch_item):
-                                c_idx, ck = ch_item
-                                ck_p, ck_m = jax.random.split(ck)
-                                kps = jax.random.split(ck_p, 20)
-                                kms = jax.random.split(ck_m, 20)
-                                shifts = eye_shift[c_idx]
-                                def one_param(sh, k1, k2):
-                                    yp = sample_zmean_from_probs(k1, probs_fn(f_cur + sh, xb), shots)
-                                    ym = sample_zmean_from_probs(k2, probs_fn(f_cur - sh, xb), shots)
-                                    return jnp.mean(2.0 * resid * 0.5 * (yp - ym))
-                                return None, jax.vmap(one_param)(shifts, kps, kms)
-                            _, g_chunks = jax.lax.scan(chunk_psr, None, (idx_chunks, k_chunks))
-                            upd, o_cur = optim.update(g_chunks.reshape(n_tot), o_cur, f_cur)
-                            return (optax.apply_updates(f_cur, upd), o_cur), None
-                        (fl, ost), _ = jax.lax.scan(batch_fn, (fl, ost), (perm, bks))
-                        return (fl, ost), None
-                    (fl_fin, _), _ = jax.lax.scan(ep_fn, (flat0, ost0), jax.random.split(lk, epochs))
-                    pr_te = probs_fn(fl_fin, x_te)
-                    return jnp.mean((pr_te @ z_mean_per_bitstring - y_te) ** 2)
-
-                mses = jax.device_get(jax.jit(jax.vmap(train_one))(jax.random.split(jax.random.PRNGKey(8000), 10)))
-                out["results"][tname][sname][f"S{shots}"] = summarize_arr(mses)
-            print(f"  PSR10 {tname:12s} {sname:9s} ({time.time()-t_s:.1f}s): S25={out['results'][tname][sname]['S25']['mean']:.5f}+/-{out['results'][tname][sname]['S25']['std']:.5f} S100={out['results'][tname][sname]['S100']['mean']:.5f}", flush=True)
-
-        # Paired Wilcoxon at S=25
-        out["paired_wilcoxon_S25"][tname] = {}
-        for hero in ["B3_4x2", "R1_4_3_1", "R2_5_2_1"]:
-            for base in ["B1_1x8", "P2_1_2_5", "P1_1_3_4"]:
-                out["paired_wilcoxon_S25"][tname][f"{hero}_vs_{base}"] = paired_wilcoxon(
-                    out["results"][tname][hero]["S25"]["per_seed"],
-                    out["results"][tname][base]["S25"]["per_seed"],
-                )
-    return out
-
-
 def run_part_9c_dm():
+    jax.config.update("jax_default_matmul_precision", "highest")
     print("\n=== PART 9C-2: n=10 Seeds Exact 64x64 DM Composite Noise (ALL8, 120 ep) ===", flush=True)
     # Import fast DM forward from 08c_fast_dm_117
     sys.path.insert(0, str(ROOT / "scripts"))
@@ -494,7 +152,7 @@ def run_part_9c_dm():
     dm_forward_fast = fast.dm_forward_fast
 
     out = {"results": {}, "paired_wilcoxon_affine": {}}
-    for task in [make_mackey_glass(), make_cluster_ising()]:
+    for task in [make_mackey_glass()]:
         tname = task["name"]
         out["results"][tname] = {}
         x_tr_j, y_tr_j = jnp.asarray(task["x_train"]), jnp.asarray(task["y_train"])
@@ -556,7 +214,7 @@ def run_part_9c_dm():
 
         out["paired_wilcoxon_affine"][tname] = {}
         for hero in ["B3_4x2", "R1_4_3_1", "R2_5_2_1"]:
-            for base in ["B1_1x8", "P2_1_2_5", "P1_1_3_4", "B0_8_8"]:
+            for base in ["B1_1x8", "P2_1_2_5", "M1_2_5_1", "B0_8_8"]:
                 out["paired_wilcoxon_affine"][tname][f"{hero}_vs_{base}"] = paired_wilcoxon(
                     out["results"][tname][hero]["affine_rescaled"]["per_seed"],
                     out["results"][tname][base]["affine_rescaled"]["per_seed"],
@@ -569,12 +227,6 @@ def main():
     out_path = ROOT / "runs/09_final_controls.json"
     out = {}
     out["part_9a_f64_qfim"] = run_part_9a()
-    atomic_write_json(out_path, out)
-
-    out["part_9b_tuning_and_mlp"] = run_part_9b()
-    atomic_write_json(out_path, out)
-
-    out["part_9c_psr_10seeds"] = run_part_9c_psr()
     atomic_write_json(out_path, out)
 
     out["part_9c_dm_composite_10seeds"] = run_part_9c_dm()

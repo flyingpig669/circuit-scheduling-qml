@@ -12,8 +12,7 @@ Measures:
   Part A: Joint scaling gradient RMS & exponential decay slopes beta (init=0.25 & init=1.0,
           local z0 & z_mean, brickwall_cz): aggregate enc/var RMS, tail-layer u_{L-1} RMS
           (overall & in-lightcone q=0), head-layer u_0 RMS, and Meyer-Wallach entanglement Q.
-  Part B: Exact QFIM effective rank & condition number k90 across n in {4, 6, 8} (L = n).
-  Part C: Direct n=10, L=10 (500-param) training comparison on mackey_glass & burgers_pde (5 seeds).
+  Part C: Direct n=10, L=10 (500-param) training comparison on burgers_pde (5 seeds).
 """
 import json
 import sys
@@ -29,7 +28,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from dru_pqc.schedules import format_schedule
 from dru_pqc.circuit import StandardDRUPQC
-from dru_pqc.tasks import make_mackey_glass, make_burgers_pde
+from dru_pqc.tasks import make_burgers_pde
 
 jax.config.update("jax_default_matmul_precision", "highest")
 
@@ -73,21 +72,6 @@ def meyer_wallach_q(psi_batch: jnp.ndarray, n: int) -> jnp.ndarray:
         rho = jnp.einsum("bia,bja->bij", t, jnp.conj(t))
         purity_sum = purity_sum + jnp.real(jnp.einsum("bij,bji->b", rho, rho))
     return 2.0 * (1.0 - purity_sum / n)
-
-
-def _qfim_stats(F: np.ndarray) -> dict:
-    F = 0.5 * (F + F.T)
-    eigs = np.maximum(np.linalg.eigvalsh(F), 0.0)
-    tr = float(eigs.sum())
-    if tr <= 1e-12:
-        return {"trace": 0.0, "eff_rank": 0.0, "kappa_90": float("inf")}
-    p = eigs / tr
-    p_nz = p[p > 1e-12]
-    eff_rank = float(np.exp(-np.sum(p_nz * np.log(p_nz))))
-    desc = np.sort(eigs)[::-1]
-    k90 = min(int(np.searchsorted(np.cumsum(desc) / tr, 0.90)), len(desc) - 1)
-    kappa_90 = float(desc[0] / max(desc[k90], 1e-12))
-    return {"trace": tr, "eff_rank": eff_rank, "kappa_90": kappa_90}
 
 
 def part_a_joint_scaling(readout_mode="z0", init_scale=0.25, entangler="brickwall_cz", n_list=(4, 6, 8, 10, 12), n_seeds=16):
@@ -168,60 +152,11 @@ def part_a_joint_scaling(readout_mode="z0", init_scale=0.25, entangler="brickwal
     return {"per_n": per_n, "summary": summary}
 
 
-def part_b_joint_qfim(init_scale=0.25, n_list=(4, 6, 8), n_seeds=8):
-    print(f"\n=== PART B: Joint Scaling Exact QFIM (R=B=n, brickwall_cz, init={init_scale}, n={list(n_list)}) ===", flush=True)
-    sched_names = ["B0_seq", "B1_unif", "B3_half", "P_asc", "R_taper"]
-    out = {}
-    for n in n_list:
-        out[str(n)] = {}
-        scheds = get_schedules_for_n(n)
-        x_probe = jax.random.uniform(jax.random.PRNGKey(777 + n), (6, n), minval=-jnp.pi, maxval=jnp.pi)
-        print(f"--- n = L = {n} (params = {5 * n * n}) ---", flush=True)
-        for sn in sched_names:
-            m = StandardDRUPQC(n_qubits=n, schedule=scheds[sn], entangler="brickwall_cz")
-            n_enc = m.R * n * 2
-
-            def flat_to_p(th):
-                return {"enc_angles": th[:n_enc].reshape(m.R, n, 2), "var_angles": th[n_enc:].reshape(m.B, n, 3)}
-
-            @jax.jit
-            def calc_F(th):
-                def psi_ri(t, xi):
-                    psi = m.statevector_batch(flat_to_p(t), xi[None, :])[0]
-                    return jnp.concatenate([jnp.real(psi), jnp.imag(psi)], axis=0)
-                def one_F(xi):
-                    psi = m.statevector_batch(flat_to_p(th), xi[None, :])[0]
-                    J = jax.jacrev(psi_ri)(th, xi)
-                    dim = 1 << n
-                    dpsi = J[:dim, :] + 1j * J[dim:, :]
-                    ov = jnp.conj(psi) @ dpsi
-                    return 4.0 * jnp.real(jnp.conj(dpsi).T @ dpsi - jnp.outer(jnp.conj(ov), ov))
-                return jnp.mean(jax.vmap(one_F)(x_probe), axis=0)
-
-            fr, er, ek = [], [], []
-            for s in range(n_seeds):
-                p = m.init_params(jax.random.PRNGKey(3000 + s), init_scale=init_scale)
-                th = jnp.concatenate([p["enc_angles"].ravel(), p["var_angles"].ravel()])
-                F_np = np.asarray(jax.device_get(calc_F(th)), dtype=np.float64)
-                sf = _qfim_stats(F_np)
-                se = _qfim_stats(F_np[:n_enc, :n_enc])
-                fr.append(sf["eff_rank"]); er.append(se["eff_rank"]); ek.append(se["kappa_90"])
-            out[str(n)][sn] = {
-                "schedule": format_schedule(scheds[sn]),
-                "FULL_r_eff": round(float(np.mean(fr)), 2),
-                "ENC_r_eff": round(float(np.mean(er)), 2),
-                "ENC_k90": round(float(np.mean(ek)), 2),
-            }
-            r = out[str(n)][sn]
-            print(f"  {sn:8s} ({r['schedule']:20s}) | FULL_r_eff={r['FULL_r_eff']:6.2f} | ENC_r_eff={r['ENC_r_eff']:6.2f} | ENC_k90={r['ENC_k90']:5.2f}", flush=True)
-    return out
-
-
 def part_c_deep_n10_training(n_seeds=5, epochs=150, batch_size=64, lr=0.025):
     n = 10
     scheds = get_schedules_for_n(n)
     out = {}
-    for task in [make_mackey_glass(), make_burgers_pde()]:
+    for task in [make_burgers_pde()]:
         print(f"\n=== PART C: Deep Joint-Scaled Training (n=10, L=10, 500Q) on {task['name']} ({n_seeds} seeds) ===", flush=True)
         x_tr = jnp.asarray(task["x_train"]); y_tr = jnp.asarray(task["y_train"])
         x_te = jnp.asarray(task["x_test"]);  y_te = jnp.asarray(task["y_test"])
@@ -288,8 +223,6 @@ def main():
     res["part_a_zmean_is025"] = part_a_joint_scaling("z_mean", init_scale=0.25, n_list=(4, 6, 8, 10, 12), n_seeds=16)
     atomic_write_json(out_path, res)
     res["part_a_z0_is100"] = part_a_joint_scaling("z0", init_scale=1.00, n_list=(4, 6, 8, 10, 12), n_seeds=16)
-    atomic_write_json(out_path, res)
-    res["part_b_qfim_is025"] = part_b_joint_qfim(init_scale=0.25, n_list=(4, 6, 8), n_seeds=8)
     atomic_write_json(out_path, res)
     res["part_c_n10_L10_training"] = part_c_deep_n10_training(n_seeds=5, epochs=150)
     res["elapsed_sec"] = round(time.monotonic() - t0, 1)

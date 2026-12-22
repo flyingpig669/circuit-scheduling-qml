@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Targeted Fast Exact 64x64 DM Suite on 192.168.11.117 (~5 min total, vmap(5) fits cleanly in 8GB):
-  1. Missing Table 3 DM Depolarizing schedules (P1_1_3_4, M1_2_5_1) at p=0.01, 0.02 (10 seeds = 2x5 vmap)
-  2. Classical Affine Rescaling (alpha*y_hat + beta) on Exact DM Depolarizing (p=0.02) across CORE7 (5 seeds)
-  3. Composite Hardware Noise (T1/T2 + 1Q/2Q Depol + Asymmetric Readout + Affine Rescaling) across CORE7 (5 seeds)
-Resumes runs/08c_part23_table3_and_composite.json (preserving 2A DQC, 2B ring_cnot/init1.0, and 3B Pauli survival).
-"""
+"""Five-seed Cluster-Ising depolarizing control at p=0.02."""
 import json
 import sys
 import time
@@ -26,12 +21,10 @@ from importlib import import_module
 mod = import_module("08c_part23_117")
 fast = import_module("08c_fast_dm_117")
 
-CORE7 = mod.CORE7
 atomic_write_json = mod.atomic_write_json
 summarize_arr = mod.summarize_arr
 adam_init = mod.adam_init
 adam_step = mod.adam_step
-make_mackey_glass = mod.make_mackey_glass
 make_cluster_ising = mod.make_cluster_ising
 fit_affine_rescaled_mse = mod.fit_affine_rescaled_mse
 dm_forward_fast = fast.dm_forward_fast
@@ -85,31 +78,12 @@ def main():
     t0 = time.time()
     out_path = ROOT / "runs/08c_part23_table3_and_composite.json"
     out = json.loads(out_path.read_text()) if out_path.exists() else {}
-    out["exact_dm_depol_missing2"] = {}
     out["exact_dm_depol_p002_affine_core7"] = {}
-    out["composite_nisq_noise"] = {}
-
-    mg, ci = make_mackey_glass(), make_cluster_ising()
-
-    print("=== 1. Missing Table 3 DM Depolarizing (P1_1_3_4 & M1_2_5_1, p=0.01/0.02, 10 seeds) ===", flush=True)
-    for task in [mg, ci]:
-        tname = task["name"]
-        out["exact_dm_depol_missing2"][tname] = {}
-        for sname in ["P1_1_3_4", "M1_2_5_1"]:
-            model = StandardDRUPQC(n_qubits=6, schedule=SCHEDULES_8_8[sname], entangler="brickwall_cz")
-            out["exact_dm_depol_missing2"][tname][sname] = {}
-            for p_err in [0.01, 0.02]:
-                ts = time.time()
-                r = run_dm_job(model, task, "depol", p_err, n_seeds=10, epochs=120, seed_base=6500)
-                out["exact_dm_depol_missing2"][tname][sname][f"p_{p_err:.2f}"] = r
-                print(f"  MissingDM {tname:16s} {sname:9s} p={p_err:.2f} ({time.time()-ts:.1f}s): raw={r['raw']['mean']:.5f}+/-{r['raw']['std']:.5f} aff={r['affine_rescaled']['mean']:.5f}", flush=True)
-        atomic_write_json(out_path, out)
-
     print("\n=== 2. Depol p=0.02 Affine-Rescaling Control Across CORE7 (5 seeds) ===", flush=True)
-    for task in [mg, ci]:
+    for task in [make_cluster_ising()]:
         tname = task["name"]
         out["exact_dm_depol_p002_affine_core7"][tname] = {}
-        for sname in CORE7:
+        for sname in ["B1_1x8", "R2_5_2_1"]:
             ts = time.time()
             model = StandardDRUPQC(n_qubits=6, schedule=SCHEDULES_8_8[sname], entangler="brickwall_cz")
             r = run_dm_job(model, task, "depol", 0.02, n_seeds=5, epochs=120, seed_base=6500)
@@ -117,21 +91,9 @@ def main():
             print(f"  DepolAff {tname:16s} {sname:9s} ({time.time()-ts:.1f}s): raw={r['raw']['mean']:.5f} -> aff={r['affine_rescaled']['mean']:.5f}", flush=True)
         atomic_write_json(out_path, out)
 
-    print("\n=== 3. Composite Hardware Noise (T1/T2 + 1Q/2Q Depol + Readout + Affine, CORE7, 5 seeds) ===", flush=True)
-    for task in [mg, ci]:
-        tname = task["name"]
-        out["composite_nisq_noise"][tname] = {}
-        for sname in CORE7:
-            ts = time.time()
-            model = StandardDRUPQC(n_qubits=6, schedule=SCHEDULES_8_8[sname], entangler="brickwall_cz")
-            r = run_dm_job(model, task, "composite", 0.0, n_seeds=5, epochs=120, seed_base=6800)
-            out["composite_nisq_noise"][tname][sname] = r
-            print(f"  Composite {tname:16s} {sname:9s} ({time.time()-ts:.1f}s): raw={r['raw']['mean']:.5f}+/-{r['raw']['std']:.5f} | aff={r['affine_rescaled']['mean']:.5f}+/-{r['affine_rescaled']['std']:.5f}", flush=True)
-        atomic_write_json(out_path, out)
-
     out["elapsed_sec_fast"] = round(time.time() - t0, 1)
     atomic_write_json(out_path, out)
-    print(f"\nDONE targeted DM + composite suite on 117 in {out['elapsed_sec_fast']}s", flush=True)
+    print(f"\nDONE Cluster-Ising depolarizing control in {out['elapsed_sec_fast']}s", flush=True)
 
 
 if __name__ == "__main__":

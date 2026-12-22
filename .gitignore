@@ -12,3 +12,4 @@ __pycache__/
 /data/21_formal128/runs/
 /data/19_global_lr_history/
 *.lock
+/tables_focused/

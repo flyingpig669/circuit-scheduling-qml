@@ -85,6 +85,14 @@ def ols_fit(X: list[list[float]], y: list[float], ridge: float = 1e-10) -> list[
     return solve_linear(XtX, Xty)
 
 
+def ordered_sum(values):
+    """Preserve the archive's left-to-right float addition across Python versions."""
+    total = 0.0
+    for value in values:
+        total += value
+    return total
+
+
 def average_ranks(vals: list[float]) -> list[float]:
     """Exact average ranks for ties (matches scipy.stats.rankdata(method='average'))."""
     n = len(vals)
@@ -106,10 +114,10 @@ def spearman(xs: list[float], ys: list[float]) -> float:
     rx = average_ranks(xs)
     ry = average_ranks(ys)
     n = len(xs)
-    mx = sum(rx) / n
-    my = sum(ry) / n
-    num = sum((a - mx) * (b - my) for a, b in zip(rx, ry))
-    den = math.sqrt(sum((a - mx) ** 2 for a in rx) * sum((b - my) ** 2 for b in ry))
+    mx = ordered_sum(rx) / n
+    my = ordered_sum(ry) / n
+    num = ordered_sum((a - mx) * (b - my) for a, b in zip(rx, ry))
+    den = math.sqrt(ordered_sum((a - mx) ** 2 for a in rx) * ordered_sum((b - my) ** 2 for b in ry))
     return num / den if den > 0 else 0.0
 
 
@@ -149,18 +157,18 @@ def fit_and_eval_feature_set(
     raw_Y = {tk: {s: math.log10(tasks_dict[tk][s]) for s in schedules} for tk in tkeys}
 
     # --- In-sample within-task OLS (exact task fixed effects) ---
-    mu_all = [sum(raw_F[s][j] for s in schedules) / len(schedules) for j in range(p)]
-    sd_all = [max(math.sqrt(sum((raw_F[s][j] - mu_all[j]) ** 2 for s in schedules) / len(schedules)), 1e-12) for j in range(p)]
+    mu_all = [ordered_sum(raw_F[s][j] for s in schedules) / len(schedules) for j in range(p)]
+    sd_all = [max(math.sqrt(ordered_sum((raw_F[s][j] - mu_all[j]) ** 2 for s in schedules) / len(schedules)), 1e-12) for j in range(p)]
     X_in, y_in = [], []
     for tk in tkeys:
-        ym = sum(raw_Y[tk][s] for s in schedules) / len(schedules)
+        ym = ordered_sum(raw_Y[tk][s] for s in schedules) / len(schedules)
         for s in schedules:
             X_in.append([(raw_F[s][j] - mu_all[j]) / sd_all[j] for j in range(p)])
             y_in.append(raw_Y[tk][s] - ym)
     beta_in = ols_fit(X_in, y_in)
-    yhat_in = [sum(b * x for b, x in zip(beta_in, row)) for row in X_in]
-    ss_tot_in = sum(yi ** 2 for yi in y_in)  # y_in has mean 0 within each task
-    r2_in = 1.0 - sum((yi - yhi) ** 2 for yi, yhi in zip(y_in, yhat_in)) / ss_tot_in
+    yhat_in = [ordered_sum(b * x for b, x in zip(beta_in, row)) for row in X_in]
+    ss_tot_in = ordered_sum(yi ** 2 for yi in y_in)  # y_in has mean 0 within each task
+    r2_in = 1.0 - ordered_sum((yi - yhi) ** 2 for yi, yhi in zip(y_in, yhat_in)) / ss_tot_in
     rho_in = spearman(yhat_in, y_in)
 
     # --- STRICT inside-fold Leave-One-Schedule-Out (LOSO) CV ---
@@ -173,13 +181,13 @@ def fit_and_eval_feature_set(
     for s_hold in schedules:
         tr_scheds = [s for s in schedules if s != s_hold]
         n_tr = len(tr_scheds)
-        mu_f = [sum(raw_F[s][j] for s in tr_scheds) / n_tr for j in range(p)]
-        sd_f = [max(math.sqrt(sum((raw_F[s][j] - mu_f[j]) ** 2 for s in tr_scheds) / n_tr), 1e-12) for j in range(p)]
+        mu_f = [ordered_sum(raw_F[s][j] for s in tr_scheds) / n_tr for j in range(p)]
+        sd_f = [max(math.sqrt(ordered_sum((raw_F[s][j] - mu_f[j]) ** 2 for s in tr_scheds) / n_tr), 1e-12) for j in range(p)]
         # Training design: explicit task intercepts + standardized features
         X_tr, y_tr = [], []
         task_mu_tr = {}
         for ti, tk in enumerate(tkeys):
-            tm = sum(raw_Y[tk][s] for s in tr_scheds) / n_tr
+            tm = ordered_sum(raw_Y[tk][s] for s in tr_scheds) / n_tr
             task_mu_tr[tk] = tm
             for s in tr_scheds:
                 row = [1.0 if k == ti else 0.0 for k in range(T)] + [
@@ -192,7 +200,7 @@ def fit_and_eval_feature_set(
         for ti, tk in enumerate(tkeys):
             y_true = raw_Y[tk][s_hold]
             y_null = task_mu_tr[tk]
-            y_pred = theta[ti] + sum(theta[T + j] * z_hold[j] for j in range(p))
+            y_pred = theta[ti] + ordered_sum(theta[T + j] * z_hold[j] for j in range(p))
             ss_res_model += (y_true - y_pred) ** 2
             ss_res_null += (y_true - y_null) ** 2
             loso_pred_resid.append(y_pred - y_null)
@@ -230,12 +238,18 @@ def main():
         for tk in ["fourier_1d_a0.0", "fourier_1d_a1.0", "mackey_glass", "burgers_pde"]
     }
 
+    additional = [k for k in all65 if k not in ORIG9]
+    without_uniform = [k for k in ORIG9 if k != "B1_1x8"]
     panels = {
         "panel_65x2_lr_tuned_130cells": (p1_tasks, all65),
         "panel_65x1_mg_only": ({"mackey_glass": p1_tasks["mackey_glass"]}, all65),
         "panel_65x1_bg_only": ({"burgers_pde": p1_tasks["burgers_pde"]}, all65),
         "panel_9x4_lr_tuned_36cells": (p2_tasks, ORIG9),
         "panel_9x5_fixed_lr_45cells": (TABLE2_FIXED, ORIG9),
+        "panel_56x1_bg_only": ({"burgers_pde": p1_tasks["burgers_pde"]}, additional),
+        "panel_56x1_mg_only": ({"mackey_glass": p1_tasks["mackey_glass"]}, additional),
+        "without_uniform_8x4_tuned": (p2_tasks, without_uniform),
+        "without_uniform_8x5_fixed": (TABLE2_FIXED, without_uniform),
     }
 
     out = {}

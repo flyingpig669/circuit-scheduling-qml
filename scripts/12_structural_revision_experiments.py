@@ -2,10 +2,10 @@
 """Decisive Structural Revision Experiments:
 1. True interior-optimum validation-tuned LR sweep (ALL 9 schedules, 10 seeds, 500 ep, LR up to 0.90)
    + symmetric-grid classical MLP & Fourier-feature MLP on Fourier (alpha=0, 1) and regression tasks.
-2. Exact float64 n=6 shared-band spectral audit E_hi[13,42] (and n=4 E_hi[13,30]) with median & IQR (32 seeds).
-3. Exact float64 QFIM + spectral audit on decoupled u != b schedules & stage-wise Jacobian diagnosis of 2-5-1.
+2. Exact float64 n=6 shared-band spectral audit E_hi[13,42] with median & IQR (32 seeds).
+3. Exact float64 QFIM + spectral audit on decoupled u != b schedules.
 4. 16-seed per-seed paired slope test (Delta beta, 95% CI, exact Wilcoxon p) for joint depth-width scaling n=L=4..12,
-   plus B2_2x4 fast Table 3 evaluations (DQC Riccati, Ring-CNOT MG, Init=1.0 Burgers).
+   plus B2_2x4 fast Table 3 evaluations (Ring-CNOT MG).
 """
 from __future__ import annotations
 
@@ -33,7 +33,6 @@ from dru_pqc.tasks import (  # noqa: E402
     make_fourier_1d,
     make_mackey_glass,
     make_burgers_pde,
-    make_cluster_ising,
 )
 
 ALL9 = [
@@ -265,7 +264,6 @@ def run_part1_interior_lr_sweep() -> dict:
         ("fourier_1d_a1_ff", make_fourier_1d(alpha=1.0), [12, 14, 4, 1], True),
         ("mackey_glass", make_mackey_glass(), [6, 15, 8, 1], False),
         ("burgers_pde", make_burgers_pde(), [2, 17, 10, 1], False),
-        ("cluster_ising_svn", make_cluster_ising(), [6, 15, 8, 1], False),
     ]:
         out["mlp_symmetric"][label] = run_mlp_spec(label, task, widths, ff)
 
@@ -324,13 +322,13 @@ def readout_zmean_f64(model: StandardDRUPQC, params: dict, x: jnp.ndarray) -> jn
 
 
 def run_part2_n6_spectral() -> dict:
-    print("\n=== PART 2: Exact float64 Shared-Band Spectral Audit (n=4 [13,30] & n=6 [13,42], 32 seeds) ===", flush=True)
+    print("\n=== PART 2: Exact float64 Shared-Band Spectral Audit (n=6 [13,42], 32 seeds) ===", flush=True)
     x_grid = jnp.linspace(0.0, 2.0 * jnp.pi, 256, endpoint=False, dtype=jnp.float64)[:, None]
     all_scheds = {k: SCHEDULES_8_8[k] for k in ALL9}
     all_scheds.update(DECOUPLED_4)
 
-    res = {"n4_band_13_30": {}, "n6_band_13_42": {}, "n6_band_13_30": {}}
-    for n, hi_max, key_name in [(4, 30, "n4_band_13_30"), (6, 42, "n6_band_13_42"), (6, 30, "n6_band_13_30")]:
+    res = {"n6_band_13_42": {}}
+    for n, hi_max, key_name in [(6, 42, "n6_band_13_42")]:
         for sname, sched in all_scheds.items():
             model = StandardDRUPQC(n_qubits=n, schedule=sched, entangler="brickwall_cz")
             vals = []
@@ -348,10 +346,10 @@ def run_part2_n6_spectral() -> dict:
 
 
 # ==============================================================================
-# PART 3: Decoupled QFIM + 2-5-1 Stage-Wise Jacobian Conditioning Diagnosis
+# PART 3: Decoupled QFIM
 # ==============================================================================
 def run_part3_decoupled_and_251_qfim() -> dict:
-    print("\n=== PART 3: Decoupled u!=b QFIM & 2-5-1 Stage-Wise Jacobian Diagnosis (float64, n=6) ===", flush=True)
+    print("\n=== PART 3: Decoupled u!=b QFIM (float64, n=6) ===", flush=True)
     n = 6
     target_scheds = {
         **DECOUPLED_4,
@@ -363,7 +361,7 @@ def run_part3_decoupled_and_251_qfim() -> dict:
         "B3_4x2": SCHEDULES_8_8["B3_4x2"],
         "B1_1x8": SCHEDULES_8_8["B1_1x8"],
     }
-    out = {"single_input_qfim": {}, "multi_input_enc_qfim": {}, "stage_block_qfim_trace_and_min_eig": {}}
+    out = {"single_input_qfim": {}}
 
     for sname, sched in target_scheds.items():
         model = StandardDRUPQC(n_qubits=n, schedule=sched, entangler="brickwall_cz")
@@ -385,7 +383,6 @@ def run_part3_decoupled_and_251_qfim() -> dict:
 
         # 1. Single-input rank & min nonzero eigenvalue (4 seeds x 4 inputs = 16 evals, eps=1.0)
         ranks, min_nzs = [], []
-        stage_diag = []
         for s in range(4):
             p = model.init_params(jax.random.PRNGKey(500 + s), init_scale=1.0)
             ef = p["enc_angles"].astype(jnp.float64).reshape(-1)
@@ -397,72 +394,12 @@ def run_part3_decoupled_and_251_qfim() -> dict:
                 nz = ev[ev > 1e-10]
                 ranks.append(int(len(nz)))
                 min_nzs.append(float(nz[-1]))
-                if sname in ("M1_2_5_1", "R1_4_3_1", "R2_5_2_1", "P2_1_2_5"):
-                    # Stage-by-stage diagonal blocks of F_enc
-                    ptr = 0
-                    st_info = []
-                    for u_m, _ in sched:
-                        dim_m = u_m * n * 2
-                        Fm = F[ptr : ptr + dim_m, ptr : ptr + dim_m]
-                        evm = np.linalg.eigvalsh(Fm)[::-1]
-                        nzm = evm[evm > 1e-10]
-                        st_info.append({
-                            "u_m": u_m,
-                            "block_rank": int(len(nzm)),
-                            "block_trace": float(np.sum(nzm)),
-                            "block_min_nz": float(nzm[-1]) if len(nzm) else 0.0,
-                        })
-                        ptr += dim_m
-                    stage_diag.append(st_info)
 
         out["single_input_qfim"][sname] = {
             "unique_ranks": sorted(list(set(ranks))),
             "min_nonzero_eig_mean": float(np.mean(min_nzs)),
             "min_nonzero_eig_median": float(np.median(min_nzs)),
         }
-        if stage_diag:
-            n_st = len(sched)
-            out["stage_block_qfim_trace_and_min_eig"][sname] = [
-                {
-                    "stage": m + 1,
-                    "u_m": sched[m][0],
-                    "b_m": sched[m][1],
-                    "block_rank_unique": sorted(list(set(d[m]["block_rank"] for d in stage_diag))),
-                    "block_trace_mean": float(np.mean([d[m]["block_trace"] for d in stage_diag])),
-                    "block_min_nz_median": float(np.median([d[m]["block_min_nz"] for d in stage_diag])),
-                }
-                for m in range(n_st)
-            ]
-
-        # 2. Multi-input ENC QFIM (12 seeds x 16 inputs, eps=0.25 and eps=1.0)
-        out["multi_input_enc_qfim"][sname] = {}
-        for eps in [0.25, 1.0]:
-            reffs, k90s = [], []
-            for s in range(12):
-                p = model.init_params(jax.random.PRNGKey(900 + s), init_scale=eps)
-                ef = p["enc_angles"].astype(jnp.float64).reshape(-1)
-                va = p["var_angles"].astype(jnp.float64)
-                xs = jax.random.uniform(jax.random.PRNGKey(1000 + s), (16, 6), minval=-np.pi, maxval=np.pi, dtype=jnp.float64)
-                F_avg = np.mean([np.asarray(qfim_jit(ef, va, xs[i])) for i in range(16)], axis=0)
-                ev = np.maximum(np.linalg.eigvalsh(0.5 * (F_avg + F_avg.T))[::-1], 0.0)
-                tr = float(np.sum(ev))
-                pnz = ev[ev > 1e-12] / tr
-                reffs.append(float(np.exp(-np.sum(pnz * np.log(pnz)))))
-                idx90 = min(int(np.searchsorted(np.cumsum(ev) / tr, 0.90)), len(ev) - 1)
-                k90s.append(float(ev[0] / max(ev[idx90], 1e-12)))
-            out["multi_input_enc_qfim"][sname][f"eps_{eps:.2f}"] = {
-                "reff_mean": float(np.mean(reffs)),
-                "reff_std": float(np.std(reffs)),
-                "k90_mean": float(np.mean(k90s)),
-                "k90_std": float(np.std(k90s)),
-            }
-        print(
-            f"  {sname:10s}: rank={out['single_input_qfim'][sname]['unique_ranks']} "
-            f"min_nz_med={out['single_input_qfim'][sname]['min_nonzero_eig_median']:.2e} "
-            f"k90(0.25)={out['multi_input_enc_qfim'][sname]['eps_0.25']['k90_mean']:.2f} "
-            f"k90(1.0)={out['multi_input_enc_qfim'][sname]['eps_1.00']['k90_mean']:.2f}",
-            flush=True,
-        )
     return out
 
 
@@ -571,44 +508,12 @@ def run_part4_per_seed_scaling_and_2x4() -> dict:
     print("  -- Fixed M<=3 per-sample all-param slopes (16 seeds) --", flush=True)
     ps_stats = fit_per_seed_betas(per_seed_all_var_m3)
 
-    # Fast B2_2x4 evaluations on DQC Riccati, Ring-CNOT MG, Init=1.0 Burgers
+    # Fast B2_2x4 evaluations on Ring-CNOT MG
     sys.path.insert(0, str(ROOT / "scripts"))
     from importlib import import_module
     part23 = import_module("08c_part23_117")
-    mg, bg = part23.make_mackey_glass(), part23.make_burgers_pde()
-    model_2x4_bw = StandardDRUPQC(n_qubits=6, schedule=SCHEDULES_8_8["B2_2x4"], entangler="brickwall_cz")
+    mg = part23.make_mackey_glass()
     model_2x4_rc = StandardDRUPQC(n_qubits=6, schedule=SCHEDULES_8_8["B2_2x4"], entangler="ring_cnot")
-
-    # DQC Riccati 2x4
-    def u_ex(x):
-        return 0.45 * jnp.sin(2.0 * jnp.pi * x) + 0.25 * jnp.cos(6.0 * jnp.pi * x) - 0.15 * jnp.sin(10.0 * jnp.pi * x)
-    def du_ex(x):
-        return (0.45 * 2.0 * jnp.pi * jnp.cos(2.0 * jnp.pi * x)
-                - 0.25 * 6.0 * jnp.pi * jnp.sin(6.0 * jnp.pi * x)
-                - 0.15 * 10.0 * jnp.pi * jnp.cos(10.0 * jnp.pi * x))
-    x_col = jnp.linspace(0.0, 1.0, 64, endpoint=False, dtype=jnp.float32)
-    f_col = du_ex(x_col) + 2.0 * (u_ex(x_col) ** 2)
-    u0_bc = float(u_ex(0.0))
-    x_te = jnp.linspace(0.0, 1.0, 256, endpoint=False, dtype=jnp.float32)
-    y_te = u_ex(x_te)
-
-    def u_sc(p, xs_s):
-        return model_2x4_bw.readout(p, jnp.array([[2.0 * jnp.pi * xs_s]], dtype=jnp.float32), mode="z_mean")[0]
-    du_fn = jax.grad(u_sc, argnums=1)
-    def dqc_loss(p):
-        uc = jax.vmap(lambda xx: u_sc(p, xx))(x_col)
-        duc = jax.vmap(lambda xx: du_fn(p, xx))(x_col)
-        return jnp.mean(((duc + 2.0 * (uc ** 2) - f_col) / (2.0 * jnp.pi)) ** 2) + 5.0 * ((u_sc(p, jnp.float32(0.0)) - u0_bc) ** 2)
-    def dqc_one(k):
-        p = jax.tree.map(lambda z: z.astype(jnp.float32), model_2x4_bw.init_params(k, init_scale=0.25))
-        ost = part23.adam_init(p)
-        def st(c, _):
-            pp, oo = c
-            _, g = jax.value_and_grad(dqc_loss)(pp)
-            return part23.adam_step(pp, oo, g, 0.02, 400), None
-        (fp, _), _ = jax.lax.scan(st, (p, ost), None, length=400)
-        return jnp.mean((model_2x4_bw.readout(fp, 2.0 * jnp.pi * x_te[:, None], mode="z_mean") - y_te) ** 2)
-    dqc_2x4 = summarize(jax.device_get(jax.jit(jax.vmap(dqc_one))(jax.random.split(jax.random.PRNGKey(7000), 10))))
 
     def run_p23_reg(mod, task, iscale):
         xtr, ytr = jnp.asarray(task["x_train"], dtype=jnp.float32), jnp.asarray(task["y_train"], dtype=jnp.float32)
@@ -635,16 +540,12 @@ def run_part4_per_seed_scaling_and_2x4() -> dict:
         return summarize(jax.device_get(jax.jit(jax.vmap(tr1))(jax.random.split(jax.random.PRNGKey(6000), 10))))
 
     rc_2x4 = run_p23_reg(model_2x4_rc, mg, 0.25)
-    h1_2x4 = run_p23_reg(model_2x4_bw, bg, 1.0)
-    print(f"  B2_2x4 fast controls: DQC={dqc_2x4['mean']:.5f} [med {dqc_2x4['median']:.5f}], RC_MG={rc_2x4['mean']:.5f}, Init1_BG={h1_2x4['mean']:.5f}", flush=True)
 
     return {
         "batch_mean_enc_per_seed_betas": bm_stats,
         "per_sample_m3_all_per_seed_betas": ps_stats,
         "b2_2x4_controls": {
-            "dqc_riccati": dqc_2x4,
             "ring_cnot_mg": rc_2x4,
-            "init10_burgers": h1_2x4,
         },
     }
 

@@ -1,12 +1,4 @@
-#!/usr/bin/env python3
-"""Generate the 4 focused publication-grade main figures for:
-'Layer order shapes expressivity and trainability in data re-uploading quantum circuits'
-
-Reads directly from verified JSON outputs:
-  - data/12_structural_revision_experiments.json
-  - data/13_predictive_mechanism_tests.json
-Outputs PDF + PNG to figures_focused/ and submission_arxiv/.
-"""
+"""Generate the four manuscript figures in figures_focused/."""
 from __future__ import annotations
 
 import json
@@ -21,9 +13,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 OUT_DIR = ROOT / "figures_focused"
-SUB_DIR = ROOT / "submission_arxiv"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
-SUB_DIR.mkdir(parents=True, exist_ok=True)
 
 D12 = json.loads((DATA / "12_structural_revision_experiments.json").read_text())
 D13 = json.loads((DATA / "13_predictive_mechanism_tests.json").read_text())
@@ -74,8 +64,7 @@ SHORT = {
 
 
 def save_fig(fig, stem: str):
-    for d in (OUT_DIR, SUB_DIR):
-        fig.savefig(d / f"{stem}.pdf", dpi=300, bbox_inches="tight")
+    fig.savefig(OUT_DIR / f"{stem}.pdf", dpi=300, bbox_inches="tight")
     fig.savefig(OUT_DIR / f"{stem}.png", dpi=220, bbox_inches="tight")
     plt.close(fig)
     print(f"Saved {stem}.pdf / .png")
@@ -450,8 +439,8 @@ def make_fig3():
     w = 0.36
     mg8 = [e4["mackey_glass"]["schedules"][s]["test_500ep_10seeds"]["mean"] / e4["mackey_glass"]["schedules"]["B1_1x8"]["test_500ep_10seeds"]["mean"] for s in s8]
     bg8 = [e4["burgers_pde"]["schedules"][s]["test_500ep_10seeds"]["mean"] / e4["burgers_pde"]["schedules"]["B1_1x8"]["test_500ep_10seeds"]["mean"] for s in s8]
-    b1 = ax.bar(xp - w / 2, mg8, width=w, color="#0F4D92", label="Mackey–Glass ($n=8$)")
-    b2 = ax.bar(xp + w / 2, bg8, width=w, color="#D97724", label="Burgers PDE ($n=8$)")
+    ax.bar(xp - w / 2, mg8, width=w, color="#0F4D92", label="Mackey–Glass ($n=8$)")
+    ax.bar(xp + w / 2, bg8, width=w, color="#D97724", label="Burgers PDE ($n=8$)")
     ax.axhline(1.0, ls="--", color="#666666", lw=0.8)
     for i, s in enumerate(s8[:-1]):
         if e4["mackey_glass"]["contrasts_vs_1x8"][s]["p_holm"] < 0.05:

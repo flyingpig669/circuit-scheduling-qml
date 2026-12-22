@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Revision Suite 08b: Hyperparameter Tuning + Extended Epochs, Repeated K-Fold CV,
-Decoupled (u != b) & Parameter-Free/Trainable-Scale Fourier Encodings, and Fixed-M3 Scaling."""
+"""Decoupled schedules, encoding ablations and fixed-stage scaling."""
 import json
 import sys
 import time
@@ -9,17 +8,13 @@ import numpy as np
 import jax
 import jax.numpy as jnp
 import optax
-from sklearn.datasets import load_breast_cancer
-from sklearn.decomposition import PCA
-from sklearn.model_selection import RepeatedStratifiedKFold, RepeatedKFold
-from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from dru_pqc.schedules import SCHEDULES_8_8
 from dru_pqc.circuit import StandardDRUPQC, _rx, _ry, _rz, _apply_1q_all
-from dru_pqc.tasks import make_fourier_1d, make_mackey_glass, make_burgers_pde, make_cluster_ising
+from dru_pqc.tasks import make_mackey_glass, make_burgers_pde
 
 jax.config.update("jax_default_matmul_precision", "highest")
 
@@ -97,221 +92,6 @@ def eval_reg_params(model, fps, x_te, y_te):
         pred = model.readout(p, x_te, mode="z_mean")
         return jnp.mean((pred - y_te) ** 2)
     return np.asarray(jax.device_get(jax.jit(jax.vmap(one_ev))(fps)))
-
-
-def run_hyperparam_sensitivity():
-    print("\n=== PART B: Per-Schedule Val-Selected LR Sweep + 500-Epoch Convergence ===", flush=True)
-    tasks = [make_fourier_1d(alpha=0.0), make_burgers_pde(), make_mackey_glass()]
-    lrs = [0.005, 0.015, 0.03, 0.06]
-    out = {}
-    for task in tasks:
-        tname = task["name"]
-        x_tr_all, y_tr_all = task["x_train"], task["y_train"]
-        x_te, y_te = task["x_test"], task["y_test"]
-        n_all = len(y_tr_all)
-        n_val = max(16, int(0.2 * n_all))
-        if tname == "mackey_glass":
-            x_tr, y_tr = x_tr_all[:-n_val], y_tr_all[:-n_val]
-            x_va, y_va = x_tr_all[-n_val:], y_tr_all[-n_val:]
-        else:
-            idx = np.arange(n_all)
-            val_mask = (idx % 5 == 0)
-            x_tr, y_tr = x_tr_all[~val_mask], y_tr_all[~val_mask]
-            x_va, y_va = x_tr_all[val_mask], y_tr_all[val_mask]
-
-        out[tname] = {}
-        print(f"  Task {tname} (train={len(y_tr)}, val={len(y_va)}, test={len(y_te)}):", flush=True)
-        for sname in CORE7:
-            model = StandardDRUPQC(n_qubits=6, schedule=SCHEDULES_8_8[sname], entangler="brickwall_cz")
-            lr_res = {}
-            best_lr, best_val, best_te_arr = None, 1e9, None
-            for lr in lrs:
-                va_mses, _, fps = train_reg_vmap(model, x_tr, y_tr, x_va, y_va, epochs=200, lr=lr, n_seeds=5, seed_base=7100)
-                te_mses = eval_reg_params(model, fps, x_te, y_te)
-                lr_res[f"lr_{lr}"] = {"val": summarize_arr(va_mses), "test": summarize_arr(te_mses)}
-                if float(np.mean(va_mses)) < best_val:
-                    best_val = float(np.mean(va_mses))
-                    best_lr = lr
-                    best_te_arr = te_mses
-            te500_best, _, _ = train_reg_vmap(model, x_tr_all, y_tr_all, x_te, y_te, epochs=500, lr=best_lr, n_seeds=5, seed_base=7200)
-            te500_03, _, _ = train_reg_vmap(model, x_tr_all, y_tr_all, x_te, y_te, epochs=500, lr=0.03, n_seeds=5, seed_base=7200)
-            out[tname][sname] = {
-                "lr_sweep": lr_res,
-                "val_selected_lr": best_lr,
-                "val_selected_test_200ep": summarize_arr(best_te_arr),
-                "ext500_best_lr_test": summarize_arr(te500_best),
-                "ext500_lr003_test": summarize_arr(te500_03),
-            }
-            print(f"    {sname:9s}: best_lr={best_lr:<5} val_sel_te={np.mean(best_te_arr):.5f} | 500ep(best)={np.mean(te500_best):.5f} 500ep(0.03)={np.mean(te500_03):.5f}", flush=True)
-
-    print("  Task dqc_riccati (lr in {0.005, 0.01, 0.02, 0.04} @ 400ep + 1000ep):", flush=True)
-    def u_exact(x):
-        return 0.45 * jnp.sin(2.0 * jnp.pi * x) + 0.25 * jnp.cos(6.0 * jnp.pi * x) - 0.15 * jnp.sin(10.0 * jnp.pi * x)
-    def du_exact(x):
-        return (0.45 * 2.0 * jnp.pi * jnp.cos(2.0 * jnp.pi * x)
-                - 0.25 * 6.0 * jnp.pi * jnp.sin(6.0 * jnp.pi * x)
-                - 0.15 * 10.0 * jnp.pi * jnp.cos(10.0 * jnp.pi * x))
-    x_col = jnp.linspace(0.0, 1.0, 64, endpoint=False)
-    f_col = du_exact(x_col) + 2.0 * (u_exact(x_col) ** 2)
-    u0_bc = float(u_exact(0.0))
-    x_te = jnp.linspace(0.0, 1.0, 256, endpoint=False)
-    y_te = u_exact(x_te)
-
-    out["dqc_riccati"] = {}
-    for sname in CORE7:
-        model = StandardDRUPQC(n_qubits=6, schedule=SCHEDULES_8_8[sname], entangler="brickwall_cz")
-        def run_dqc(lr_val, ep_cnt):
-            lr_sched = optax.cosine_decay_schedule(lr_val, ep_cnt, alpha=0.05)
-            optim = optax.chain(optax.clip_by_global_norm(2.0), optax.adam(lr_sched))
-            def u_scalar(p, x_s):
-                return model.readout(p, jnp.array([[2.0 * jnp.pi * x_s]]), mode="z_mean")[0]
-            du_dx_fn = jax.grad(u_scalar, argnums=1)
-            def loss_fn(p):
-                u_c = jax.vmap(lambda xx: u_scalar(p, xx))(x_col)
-                du_c = jax.vmap(lambda xx: du_dx_fn(p, xx))(x_col)
-                res = du_c + 2.0 * (u_c ** 2) - f_col
-                bc = u_scalar(p, 0.0) - u0_bc
-                return jnp.mean(res ** 2) / 100.0 + 10.0 * (bc ** 2)
-            def train_one(k):
-                p = model.init_params(k, init_scale=0.25)
-                ost = optim.init(p)
-                def step(c, _):
-                    pp, oo = c
-                    l, g = jax.value_and_grad(loss_fn)(pp)
-                    u, oo = optim.update(g, oo, pp)
-                    return (optax.apply_updates(pp, u), oo), l
-                (fp, _), ls = jax.lax.scan(step, (p, ost), None, length=ep_cnt)
-                pred = model.readout(fp, 2.0 * jnp.pi * x_te[:, None], mode="z_mean")
-                return jnp.mean((pred - y_te) ** 2), ls[-1]
-            keys = jax.random.split(jax.random.PRNGKey(7300), 5)
-            return jax.device_get(jax.jit(jax.vmap(train_one))(keys))
-
-        lr_dqc = {}
-        best_lr, best_res, best_mse_arr = None, 1e9, None
-        for lr in [0.005, 0.01, 0.02, 0.04]:
-            mses, rls = run_dqc(lr, 400)
-            lr_dqc[f"lr_{lr}"] = {"test_mse": summarize_arr(mses), "phys_res": summarize_arr(rls)}
-            if float(np.mean(rls)) < best_res:
-                best_res = float(np.mean(rls))
-                best_lr = lr
-                best_mse_arr = mses
-        mses_1000, _ = run_dqc(best_lr, 1000)
-        out["dqc_riccati"][sname] = {
-            "lr_sweep": lr_dqc,
-            "res_selected_lr": best_lr,
-            "res_selected_test_400ep": summarize_arr(best_mse_arr),
-            "ext1000_best_lr_test": summarize_arr(mses_1000),
-        }
-        print(f"    {sname:9s}: best_lr={best_lr:<5} 400ep={np.mean(best_mse_arr):.5f} | 1000ep={np.mean(mses_1000):.5f}", flush=True)
-    return out
-
-
-def run_repeated_kfold_cv():
-    print("\n=== PART C: Repeated 2x5-Fold CV on Breast Cancer & Cluster-Ising ===", flush=True)
-    out = {"breast_cancer_2x5cv": {}, "cluster_ising_2x5cv": {}}
-
-    bc = load_breast_cancer()
-    X_bc, y_bc = bc.data, bc.target
-    rskf = RepeatedStratifiedKFold(n_splits=5, n_repeats=2, random_state=42)
-    bc_folds = []
-    for tr_idx, te_idx in rskf.split(X_bc, y_bc):
-        sc = StandardScaler().fit(X_bc[tr_idx])
-        pca = PCA(n_components=8, random_state=42).fit(sc.transform(X_bc[tr_idx]))
-        xtr = np.pi * np.tanh(pca.transform(sc.transform(X_bc[tr_idx])) / 3.0)
-        xte = np.pi * np.tanh(pca.transform(sc.transform(X_bc[te_idx])) / 3.0)
-        ytr = np.where(y_bc[tr_idx] == 1, 1.0, -1.0).astype(np.float32)
-        yte = np.where(y_bc[te_idx] == 1, 1.0, -1.0).astype(np.float32)
-        bc_folds.append((xtr.astype(np.float32), ytr, xte.astype(np.float32), yte))
-
-    # Stack/pad folds or compile once per schedule with data passed as arguments (10x faster!)
-    for sname in ALL8:
-        model = StandardDRUPQC(n_qubits=8, schedule=SCHEDULES_8_8[sname], entangler="brickwall_cz")
-        bsz = 64
-        n_tr_min = min(len(f[1]) for f in bc_folds)
-        n_batches = max(1, n_tr_min // bsz)
-        n_use = n_batches * bsz
-        lr_sched = optax.cosine_decay_schedule(0.03, 200 * n_batches, alpha=0.05)
-        optim = optax.chain(optax.clip_by_global_norm(2.0), optax.adam(lr_sched))
-
-        @jax.jit
-        def train_bc_fold(k, xtr_j, ytr_j, xte_j, yte_j):
-            ik, lk = jax.random.split(k)
-            p = model.init_params(ik, init_scale=0.25)
-            ost = optim.init(p)
-            def ep_fn(c, ek):
-                pp, oo = c
-                perm = jax.random.permutation(ek, xtr_j.shape[0])[:n_use].reshape(n_batches, bsz)
-                def b_fn(bc_c, idx):
-                    p2, o2 = bc_c
-                    xb, yb = xtr_j[idx], ytr_j[idx]
-                    def lf(pin):
-                        logits = 4.0 * model.readout(pin, xb, mode="z_mean")
-                        targ = 0.5 * (yb + 1.0)
-                        return jnp.mean(optax.sigmoid_binary_cross_entropy(logits, targ))
-                    l, g = jax.value_and_grad(lf)(p2)
-                    u, o2 = optim.update(g, o2, p2)
-                    return (optax.apply_updates(p2, u), o2), l
-                (pp, oo), _ = jax.lax.scan(b_fn, (pp, oo), perm)
-                return (pp, oo), None
-            (fp, _), _ = jax.lax.scan(ep_fn, (p, ost), jax.random.split(lk, 200))
-            preds = jnp.where(model.readout(fp, xte_j, mode="z_mean") >= 0.0, 1.0, -1.0)
-            return jnp.mean(preds == yte_j) * 100.0
-
-        fold_accs = []
-        for f_i, (xtr, ytr, xte, yte) in enumerate(bc_folds):
-            # Pad to fixed shapes (456, 114) via slicing/mask? Easier: trim train to n_tr_min=455 and eval directly
-            acc = float(jax.device_get(train_bc_fold(
-                jax.random.PRNGKey(8000 + f_i),
-                jnp.asarray(xtr[:n_tr_min]), jnp.asarray(ytr[:n_tr_min]),
-                jnp.asarray(xte), jnp.asarray(yte),
-            )))
-            fold_accs.append(acc)
-        r = summarize_arr(fold_accs)
-        out["breast_cancer_2x5cv"][sname] = r
-        print(f"  BC 2x5CV {sname:9s}: {r['mean']:.2f} +/- {r['std']:.2f}% (med {r['median']:.2f}%)", flush=True)
-
-    ci = make_cluster_ising()
-    X_ci = np.concatenate([ci["x_train"], ci["x_test"]], axis=0)
-    y_ci = np.concatenate([ci["y_train"], ci["y_test"]], axis=0)
-    rkf = RepeatedKFold(n_splits=5, n_repeats=2, random_state=42)
-    ci_folds = [(X_ci[tr], y_ci[tr], X_ci[te], y_ci[te]) for tr, te in rkf.split(X_ci)]
-    # All 10 folds have EXACT same sizes (384 train, 96 test) -> vmap all 10 folds in ONE call!
-    Xtr_all = jnp.asarray(np.stack([f[0] for f in ci_folds], axis=0))
-    Ytr_all = jnp.asarray(np.stack([f[1] for f in ci_folds], axis=0))
-    Xte_all = jnp.asarray(np.stack([f[2] for f in ci_folds], axis=0))
-    Yte_all = jnp.asarray(np.stack([f[3] for f in ci_folds], axis=0))
-    for sname in ALL8:
-        model = StandardDRUPQC(n_qubits=6, schedule=SCHEDULES_8_8[sname], entangler="brickwall_cz")
-        bsz = 64
-        n_batches = 384 // bsz  # 6
-        lr_sched = optax.cosine_decay_schedule(0.03, 200 * n_batches, alpha=0.05)
-        optim = optax.chain(optax.clip_by_global_norm(2.0), optax.adam(lr_sched))
-
-        def train_ci_fold(k, xtr_j, ytr_j, xte_j, yte_j):
-            ik, lk = jax.random.split(k)
-            p = model.init_params(ik, init_scale=0.25)
-            ost = optim.init(p)
-            def ep_fn(c, ek):
-                pp, oo = c
-                perm = jax.random.permutation(ek, 384).reshape(n_batches, bsz)
-                def b_fn(bc_c, idx):
-                    p2, o2 = bc_c
-                    xb, yb = xtr_j[idx], ytr_j[idx]
-                    _, g = jax.value_and_grad(lambda pin: jnp.mean((model.readout(pin, xb, mode="z_mean") - yb) ** 2))(p2)
-                    u, o2 = optim.update(g, o2, p2)
-                    return (optax.apply_updates(p2, u), o2), None
-                (pp, oo), _ = jax.lax.scan(b_fn, (pp, oo), perm)
-                return (pp, oo), None
-            (fp, _), _ = jax.lax.scan(ep_fn, (p, ost), jax.random.split(lk, 200))
-            return jnp.mean((model.readout(fp, xte_j, mode="z_mean") - yte_j) ** 2)
-
-        keys = jax.random.split(jax.random.PRNGKey(8500), 10)
-        fold_mses = jax.device_get(jax.jit(jax.vmap(train_ci_fold))(keys, Xtr_all, Ytr_all, Xte_all, Yte_all))
-        r = summarize_arr(fold_mses)
-        out["cluster_ising_2x5cv"][sname] = r
-        print(f"  CI 2x5CV {sname:9s}: {r['mean']:.5f} +/- {r['std']:.5f} (med {r['median']:.5f})", flush=True)
-    return out
-
 
 class FlexibleEncDRUPQC(StandardDRUPQC):
     def __init__(self, n_qubits, schedule, entangler="brickwall_cz", enc_mode="param_free_rx"):
@@ -467,14 +247,6 @@ if __name__ == "__main__":
     t0 = time.time()
     out_path = ROOT / "runs/08b_ablations_and_tuning.json"
     res = json.loads(out_path.read_text()) if out_path.exists() else {}
-    if "hyperparam_sensitivity" not in res:
-        res["hyperparam_sensitivity"] = run_hyperparam_sensitivity()
-        atomic_write_json(out_path, res)
-    else:
-        print("=== PART B ALREADY SAVED, resuming at PART C ===", flush=True)
-    if "repeated_kfold_cv" not in res:
-        res["repeated_kfold_cv"] = run_repeated_kfold_cv()
-        atomic_write_json(out_path, res)
     if "decoupled_and_encoding" not in res:
         res["decoupled_and_encoding"] = run_decoupled_and_encoding_ablations()
         atomic_write_json(out_path, res)

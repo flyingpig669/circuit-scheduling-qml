@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Parallel GPU Worker on 192.168.11.117 (Zero optax/sklearn dependency, exact cosine-decayed clipped Adam):
-  - Part 2A: Complete 8-Schedule DQC Riccati (10 seeds, per-seed + median/IQR)
-  - Part 2B: Complete 8-Schedule ring_cnot & init=1.0 (10 seeds, per-seed)
-  - Part 2C: Exact 64x64 DM Depolarizing (All 8 Schedules, p=0, 0.01, 0.02 + Affine Rescaling)
-  - Part 3A: Composite Hardware Noise (1Q/2Q Depol + T1/T2 + Asymmetric Readout + Affine Rescaling)
-  - Part 3B: Exact Pauli-Weight & Observable Variance Retention Audit (n=6, p=0.01, 0.02)
-"""
+"""Ring-CNOT and Pauli-weight controls. Shared density-matrix helpers."""
 import json
 import sys
 import time
@@ -102,43 +96,6 @@ def make_mackey_glass(tau=17, d_in=6, stride=2, horizon=10, n_train=600, n_test=
     Y = np.clip(0.75 * Y / y_max, -0.95, 0.95).astype(np.float32)
     return {"name": "mackey_glass", "x_train": X[:n_train], "y_train": Y[:n_train],
             "x_test": X[n_train:n_train+n_test], "y_test": Y[n_train:n_train+n_test]}
-
-
-def make_burgers_pde(nu=0.03, nx=64, nt=32, seed=42):
-    x_grid = np.linspace(-1.0, 1.0, nx, endpoint=False)
-    dx = x_grid[1] - x_grid[0]
-    k = 2.0 * np.pi * np.fft.fftfreq(nx, d=dx)
-    u = -np.sin(np.pi * x_grid)
-    dt = 0.001
-    t_max = 0.6
-    n_steps = int(round(t_max / dt))
-    snap_steps = np.linspace(0, n_steps, nt, dtype=int)
-    snaps = []
-    snap_set = set(snap_steps.tolist())
-    for step in range(n_steps + 1):
-        if step in snap_set:
-            snaps.append(u.copy())
-        if step == n_steps:
-            break
-        def rhs(uu):
-            uh = np.fft.fft(uu)
-            ux = np.real(np.fft.ifft(1j * k * uh))
-            uxx = np.real(np.fft.ifft(-(k ** 2) * uh))
-            return -uu * ux + nu * uxx
-        k1 = rhs(u)
-        k2 = rhs(u + 0.5 * dt * k1)
-        k3 = rhs(u + 0.5 * dt * k2)
-        k4 = rhs(u + dt * k3)
-        u = u + (dt / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
-    U = np.asarray(snaps, dtype=np.float32)
-    t_grid = np.linspace(0.0, t_max, len(snaps))
-    TT, XX = np.meshgrid(t_grid, x_grid, indexing="ij")
-    X_all = np.stack([np.pi * XX.ravel(), np.pi * (2.0 * TT.ravel() / t_max - 1.0)], axis=-1).astype(np.float32)
-    y_all = (0.8 * U.ravel() / max(float(np.max(np.abs(U))), 1e-6)).astype(np.float32)
-    rng = np.random.default_rng(seed)
-    idx = rng.permutation(len(y_all))
-    return {"name": "burgers_pde", "x_train": X_all[idx[:512]], "y_train": y_all[idx[:512]],
-            "x_test": X_all[idx[512:1024]], "y_test": y_all[idx[512:1024]]}
 
 
 def make_cluster_ising(L=6, n_samples=480, seed=42):
@@ -286,54 +243,12 @@ def fit_affine_rescaled_mse(y_tr_pred, y_tr, y_te_pred, y_te):
 def main():
     t0 = time.time()
     out_path = ROOT / "runs/08c_part23_table3_and_composite.json"
-    out = {"dqc_riccati_all8": {}, "exact_dm_depol_all8": {}, "ring_cnot_all8": {}, "init10_all8": {},
-           "composite_nisq_noise": {}, "pauli_weight_survival": {}}
+    out = {"ring_cnot_all8": {}, "pauli_weight_survival": {}}
+    mg = make_mackey_glass()
 
-    print("=== 2A: Complete 8-Schedule DQC Riccati (10 seeds) ===", flush=True)
-    def u_exact(x):
-        return 0.45 * jnp.sin(2.0 * jnp.pi * x) + 0.25 * jnp.cos(6.0 * jnp.pi * x) - 0.15 * jnp.sin(10.0 * jnp.pi * x)
-    def du_exact(x):
-        return (0.45 * 2.0 * jnp.pi * jnp.cos(2.0 * jnp.pi * x)
-                - 0.25 * 6.0 * jnp.pi * jnp.sin(6.0 * jnp.pi * x)
-                - 0.15 * 10.0 * jnp.pi * jnp.cos(10.0 * jnp.pi * x))
-    x_col = jnp.linspace(0.0, 1.0, 64, endpoint=False)
-    f_col = du_exact(x_col) + 2.0 * (u_exact(x_col) ** 2)
-    u0_bc = float(u_exact(0.0))
-    x_te = jnp.linspace(0.0, 1.0, 256, endpoint=False)
-    y_te = u_exact(x_te)
-
-    for sname in ALL8:
-        model = StandardDRUPQC(n_qubits=6, schedule=SCHEDULES_8_8[sname], entangler="brickwall_cz")
-        def u_scalar(p, x_s):
-            return model.readout(p, jnp.array([[2.0 * jnp.pi * x_s]]), mode="z_mean")[0]
-        du_dx_fn = jax.grad(u_scalar, argnums=1)
-        def loss_fn(p):
-            u_c = jax.vmap(lambda xx: u_scalar(p, xx))(x_col)
-            du_c = jax.vmap(lambda xx: du_dx_fn(p, xx))(x_col)
-            res = (du_c + 2.0 * (u_c ** 2) - f_col) / (2.0 * jnp.pi)
-            bc = u_scalar(p, jnp.float32(0.0)) - u0_bc
-            return jnp.mean(res ** 2) + 5.0 * (bc ** 2)
-        def train_one(k):
-            p = model.init_params(k, init_scale=0.25)
-            ost = adam_init(p)
-            def step(c, _):
-                pp, oo = c
-                _, g = jax.value_and_grad(loss_fn)(pp)
-                return adam_step(pp, oo, g, 0.02, 400), None
-            (fp, _), _ = jax.lax.scan(step, (p, ost), None, length=400)
-            pred = model.readout(fp, 2.0 * jnp.pi * x_te[:, None], mode="z_mean")
-            return jnp.mean((pred - y_te) ** 2)
-        mses = jax.device_get(jax.jit(jax.vmap(train_one))(jax.random.split(jax.random.PRNGKey(7000), 10)))
-        r = summarize_arr(mses)
-        out["dqc_riccati_all8"][sname] = r
-        print(f"  DQC {sname:9s}: {r['mean']:.5f}+/-{r['std']:.5f} (med {r['median']:.5f})", flush=True)
-    atomic_write_json(out_path, out)
-
-    mg, bg, ci = make_mackey_glass(), make_burgers_pde(), make_cluster_ising()
-
-    print("\n=== 2B: Complete 8-Schedule ring_cnot & init=1.0 (10 seeds) ===", flush=True)
-    for cfg_name, ent, iscale in [("ring_cnot_all8", "ring_cnot", 0.25), ("init10_all8", "brickwall_cz", 1.0)]:
-        for task in [mg, bg, ci]:
+    print("\n=== 2B: Complete 8-Schedule ring_cnot (10 seeds) ===", flush=True)
+    for cfg_name, ent, iscale in [("ring_cnot_all8", "ring_cnot", 0.25)]:
+        for task in [mg]:
             tname = task["name"]
             out[cfg_name][tname] = {}
             x_tr_j, y_tr_j = jnp.asarray(task["x_train"]), jnp.asarray(task["y_train"])
@@ -365,94 +280,13 @@ def main():
             print(f"  {cfg_name} {tname}: 521={out[cfg_name][tname]['R2_5_2_1']['mean']:.5f} 251={out[cfg_name][tname]['M1_2_5_1']['mean']:.5f} 125={out[cfg_name][tname]['P2_1_2_5']['mean']:.5f} 44={out[cfg_name][tname]['B3_4x2']['mean']:.5f}", flush=True)
     atomic_write_json(out_path, out)
 
-    print("\n=== 2C: Exact 64x64 DM Depolarizing (All 8 Schedules, p=0, 0.01, 0.02 + Affine) ===", flush=True)
-    for task in [mg, ci]:
-        tname = task["name"]
-        out["exact_dm_depol_all8"][tname] = {}
-        x_tr_j, y_tr_j = jnp.asarray(task["x_train"]), jnp.asarray(task["y_train"])
-        x_te_j, y_te_j = jnp.asarray(task["x_test"]), jnp.asarray(task["y_test"])
-        y_tr_np, y_te_np = np.asarray(task["y_train"]), np.asarray(task["y_test"])
-        n_tr, bsz = len(y_tr_j), 64
-        n_batches = max(1, n_tr // bsz)
-        n_use = n_batches * bsz
-        tot_steps = 120 * n_batches
-        for sname in ALL8:
-            model = StandardDRUPQC(n_qubits=6, schedule=SCHEDULES_8_8[sname], entangler="brickwall_cz")
-            out["exact_dm_depol_all8"][tname][sname] = {}
-            for p_err in [0.0, 0.01, 0.02]:
-                def train_one(k):
-                    ik, lk = jax.random.split(k)
-                    p = model.init_params(ik, init_scale=0.25)
-                    ost = adam_init(p)
-                    def ep_fn(c, ek):
-                        pp, oo = c
-                        perm = jax.random.permutation(ek, n_tr)[:n_use].reshape(n_batches, bsz)
-                        def b_fn(bc, idx):
-                            p2, o2 = bc
-                            xb, yb = x_tr_j[idx], y_tr_j[idx]
-                            _, g = jax.value_and_grad(lambda pin: jnp.mean((dm_forward_channel(model, pin, xb, mode="depol", p_depol=p_err)[0] - yb) ** 2))(p2)
-                            return adam_step(p2, o2, g, 0.03, tot_steps), None
-                        (pp, oo), _ = jax.lax.scan(b_fn, (pp, oo), perm)
-                        return (pp, oo), None
-                    (fp, _), _ = jax.lax.scan(ep_fn, (p, ost), jax.random.split(lk, 120))
-                    pred_tr, _ = dm_forward_channel(model, fp, x_tr_j, mode="depol", p_depol=p_err)
-                    pred_te, _ = dm_forward_channel(model, fp, x_te_j, mode="depol", p_depol=p_err)
-                    return jnp.mean((pred_te - y_te_j) ** 2), pred_tr, pred_te
-                raw_mses, tr_preds, te_preds = jax.device_get(jax.jit(jax.vmap(train_one))(jax.random.split(jax.random.PRNGKey(6500), 10)))
-                aff_mses = [fit_affine_rescaled_mse(tr_preds[i], y_tr_np, te_preds[i], y_te_np) for i in range(10)]
-                out["exact_dm_depol_all8"][tname][sname][f"p_{p_err:.2f}"] = {
-                    "raw": summarize_arr(raw_mses), "affine_rescaled": summarize_arr(aff_mses),
-                }
-            r1 = out["exact_dm_depol_all8"][tname][sname]["p_0.01"]["raw"]["mean"]
-            r2 = out["exact_dm_depol_all8"][tname][sname]["p_0.02"]["raw"]["mean"]
-            a2 = out["exact_dm_depol_all8"][tname][sname]["p_0.02"]["affine_rescaled"]["mean"]
-            print(f"  DM-Depol {tname:16s} {sname:9s}: p1%={r1:.5f} p2%={r2:.5f} (aff={a2:.5f})", flush=True)
-        atomic_write_json(out_path, out)
-
-    print("\n=== 3A: Composite Hardware Noise (T1/T2 + 1Q/2Q Depol + Readout + Affine) ===", flush=True)
-    for task in [mg, ci]:
-        tname = task["name"]
-        out["composite_nisq_noise"][tname] = {}
-        x_tr_j, y_tr_j = jnp.asarray(task["x_train"]), jnp.asarray(task["y_train"])
-        x_te_j, y_te_j = jnp.asarray(task["x_test"]), jnp.asarray(task["y_test"])
-        y_tr_np, y_te_np = np.asarray(task["y_train"]), np.asarray(task["y_test"])
-        n_tr, bsz = len(y_tr_j), 64
-        n_batches = max(1, n_tr // bsz)
-        n_use = n_batches * bsz
-        tot_steps = 120 * n_batches
-        for sname in CORE7:
-            model = StandardDRUPQC(n_qubits=6, schedule=SCHEDULES_8_8[sname], entangler="brickwall_cz")
-            def train_one(k):
-                ik, lk = jax.random.split(k)
-                p = model.init_params(ik, init_scale=0.25)
-                ost = adam_init(p)
-                def ep_fn(c, ek):
-                    pp, oo = c
-                    perm = jax.random.permutation(ek, n_tr)[:n_use].reshape(n_batches, bsz)
-                    def b_fn(bc, idx):
-                        p2, o2 = bc
-                        xb, yb = x_tr_j[idx], y_tr_j[idx]
-                        _, g = jax.value_and_grad(lambda pin: jnp.mean((dm_forward_channel(model, pin, xb, mode="composite")[0] - yb) ** 2))(p2)
-                        return adam_step(p2, o2, g, 0.03, tot_steps), None
-                    (pp, oo), _ = jax.lax.scan(b_fn, (pp, oo), perm)
-                    return (pp, oo), None
-                (fp, _), _ = jax.lax.scan(ep_fn, (p, ost), jax.random.split(lk, 120))
-                pred_tr, _ = dm_forward_channel(model, fp, x_tr_j, mode="composite")
-                pred_te, _ = dm_forward_channel(model, fp, x_te_j, mode="composite")
-                return jnp.mean((pred_te - y_te_j) ** 2), pred_tr, pred_te
-            raw_mses, tr_preds, te_preds = jax.device_get(jax.jit(jax.vmap(train_one))(jax.random.split(jax.random.PRNGKey(6800), 10)))
-            aff_mses = [fit_affine_rescaled_mse(tr_preds[i], y_tr_np, te_preds[i], y_te_np) for i in range(10)]
-            out["composite_nisq_noise"][tname][sname] = {"raw": summarize_arr(raw_mses), "affine_rescaled": summarize_arr(aff_mses)}
-            print(f"  Composite {tname:16s} {sname:9s}: raw={np.mean(raw_mses):.5f}+/-{np.std(raw_mses):.5f} | aff={np.mean(aff_mses):.5f}+/-{np.std(aff_mses):.5f}", flush=True)
-        atomic_write_json(out_path, out)
-
     print("\n=== 3B: Exact Pauli-Weight & Observable Variance Retention Audit ===", flush=True)
     rng = np.random.default_rng(321)
     xs = jnp.asarray(rng.uniform(-np.pi, np.pi, size=(64, 6)).astype(np.float32))
     for sname in ALL8:
         model = StandardDRUPQC(n_qubits=6, schedule=SCHEDULES_8_8[sname], entangler="brickwall_cz")
         out["pauli_weight_survival"][sname] = {}
-        for p_err in [0.01, 0.02]:
+        for p_err in [0.02]:
             q = 1.0 - 4.0 * p_err / 3.0
             retentions, purities, w_effs, grad_rets = [], [], [], []
             for s in range(12):
