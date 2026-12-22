@@ -363,8 +363,6 @@ def make_fig3():
     ax.set_xticklabels([SHORT[s] for s in order9], rotation=35, ha="right")
     ax.set_ylabel("LR-tuned test MSE (10 seeds)")
     ax.set_title("1D Fourier regression (500 ep, tuned LR)", pad=7, fontsize=7.6)
-    ax.annotate("15–17× geo.\nmean vs 1x8", xy=(8 - w / 2, f0[-1]), xytext=(4.2, 4.5e-5),
-                fontsize=6.2, fontweight="bold", arrowprops=dict(arrowstyle="->", lw=0.7, color="#333333"))
     ax.legend(loc="upper left")
 
     # Panel b: two-objective minimization over the same 128 schedules.
